@@ -20,14 +20,10 @@
       border-radius: 18px;
       padding: 16px;
     }
-    .header {
-      text-align: center;
-      margin-bottom: 14px;
-    }
+    .header { text-align: center; margin-bottom: 14px; }
     h1 { margin: 0 0 4px; font-size: 22px; color: #fbbf24; }
     .sub { margin: 0; font-size: 13px; color: #9ca3af; }
 
-    /* 3 बड़े-बड़े मेनू बटन */
     .main-menu {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -47,13 +43,11 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      transition: all 0.12s ease;
     }
     .menu-btn span.icon { font-size: 26px; }
     .menu-btn.active {
       background: #e11d48;
       border-color: #fb7185;
-      transform: translateY(-2px);
       box-shadow: 0 6px 18px rgba(225, 29, 72, 0.35);
     }
 
@@ -72,7 +66,6 @@
       margin-bottom: 12px;
     }
 
-    /* गिटार व्यू */
     .guitar-body {
       background: linear-gradient(145deg, #4a2511, #2b1408);
       border: 2px solid #854d27;
@@ -80,11 +73,7 @@
       padding: 14px;
       margin-bottom: 14px;
     }
-    .strings-box {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
+    .strings-box { display: flex; flex-direction: column; gap: 9px; }
     .string-row {
       display: grid;
       grid-template-columns: 74px repeat(5, 1fr);
@@ -114,7 +103,7 @@
 
     .chord-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 12px;
     }
@@ -130,7 +119,6 @@
     }
     .chord-btn:active { background: #f59e0b; color: #111; }
 
-    /* बड़ा पियानो व्यू */
     .inst-mini-bar {
       display: flex;
       flex-wrap: wrap;
@@ -177,7 +165,6 @@
       background: #fde047;
     }
 
-    /* रिकॉर्डिंग और स्टोरी कंट्रोल */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -228,7 +215,6 @@
       <p class="sub">मेनू से एक हिस्सा चुनो — उंगलियों से बजाओ या स्टोरी के साथ धुन चलाओ</p>
     </div>
 
-    <!-- 3 बड़े-बड़े मेनू ऑप्शन -->
     <div class="main-menu" id="mainMenu">
       <button class="menu-btn active" data-tab="guitarTab">
         <span class="icon">🎸</span>
@@ -244,7 +230,6 @@
       </button>
     </div>
 
-    <!-- 1. गिटार व्यू -->
     <div class="panel active" id="guitarTab">
       <div class="panel-title">🎸 गिटार (तार और फ्रेट पर उंगली रखकर बजाओ)</div>
       <div class="guitar-body">
@@ -259,7 +244,6 @@
       <div class="status" id="guitarStatus">गिटार तैयार है। किसी तार या कॉर्ड को दबाओ।</div>
     </div>
 
-    <!-- 2. बड़ा पियानो व्यू -->
     <div class="panel" id="pianoTab">
       <div class="panel-title">🎹 बड़ा पियानो (उंगलियों से दबा-दबाकर बजाओ)</div>
       <div class="inst-mini-bar" id="pianoInstBar">
@@ -277,7 +261,6 @@
       <div class="status" id="pianoStatus">पियानो तैयार है। बड़ी कीज़ पर उंगली से बजाओ।</div>
     </div>
 
-    <!-- 3. स्टोरी + बैकग्राउंड धुन साथ में -->
     <div class="panel" id="storyTab">
       <div class="panel-title">🎙 स्टोरी लिखो और बैकग्राउंड धुन के साथ चलाओ</div>
       <textarea id="storyText" rows="3" placeholder="यहाँ अपनी कहानी या लाइन लिखें... जैसे: कुछ बातें लफ़्ज़ों से नहीं, धुन से समझ आती हैं।"></textarea>
@@ -321,12 +304,13 @@
       }
     }
 
-    function playTone(freq, mode = "guitar", recordIt = true) {
+    function playTone(freq, mode, recordIt) {
+      if (recordIt === undefined) recordIt = true;
       ensureAudio();
       const now = ctx.currentTime;
 
       if (recordIt && isRecording) {
-        recordedEvents.push({ time: performance.now() - recStart, freq, mode });
+        recordedEvents.push({ time: performance.now() - recStart, freq: freq, mode: mode });
       }
 
       if (mode === "guitar") {
@@ -394,7 +378,7 @@
         osc.start(now);
         osc.stop(now + 1.2);
       } else if (mode === "accordion") {
-        [1, 1.5].forEach((m) => {
+        [1, 1.5].forEach(function(m) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "square";
@@ -410,17 +394,15 @@
       }
     }
 
-    /* मेनू स्विच */
-    document.querySelectorAll("#mainMenu .menu-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#mainMenu .menu-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    document.querySelectorAll("#mainMenu .menu-btn").forEach(function(btn) {
+      btn.onclick = function() {
+        document.querySelectorAll("#mainMenu .menu-btn").forEach(function(b) { b.classList.remove("active"); });
+        document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
       };
     });
 
-    /* गिटार 4 मुख्य तार व फ्रेट्स */
     const guitarStrings = [
       { name: "1st (E4)", openFreq: 329.63 },
       { name: "2nd (B3)", openFreq: 246.94 },
@@ -428,7 +410,7 @@
       { name: "4th (D3)", openFreq: 146.83 }
     ];
     const stringsBox = document.getElementById("stringsBox");
-    guitarStrings.forEach((st) => {
+    guitarStrings.forEach(function(st) {
       const row = document.createElement("div");
       row.className = "string-row";
       const lbl = document.createElement("div");
@@ -440,14 +422,13 @@
         const freq = st.openFreq * Math.pow(2, fret / 12);
         const btn = document.createElement("button");
         btn.className = "fret-btn";
-        btn.textContent = fret === 0 ? "Open" : `Fret ${fret}`;
-        btn.onclick = () => playTone(freq, "guitar", true);
+        btn.textContent = fret === 0 ? "Open" : "Fret " + fret;
+        btn.onclick = function() { playTone(freq, "guitar", true); };
         row.appendChild(btn);
       }
       stringsBox.appendChild(row);
     });
 
-    /* गिटार कॉर्ड्स */
     const chords = [
       { name: "D Minor (दर्द)", freqs: [146.83, 220.00, 261.63, 349.23] },
       { name: "A Minor (याद)", freqs: [110.00, 220.00, 261.63, 329.63] },
@@ -455,20 +436,19 @@
       { name: "F Major (सफ़र)", freqs: [174.61, 220.00, 261.63, 349.23] }
     ];
     const chordRow = document.getElementById("chordRow");
-    chords.forEach((ch) => {
+    chords.forEach(function(ch) {
       const btn = document.createElement("button");
       btn.className = "chord-btn";
       btn.textContent = ch.name;
-      btn.onclick = () => {
-        ch.freqs.forEach((f, idx) => {
-          const t = setTimeout(() => playTone(f, "guitar", true), idx * 55);
+      btn.onclick = function() {
+        ch.freqs.forEach(function(f, idx) {
+          const t = setTimeout(function() { playTone(f, "guitar", true); }, idx * 55);
           timers.push(t);
         });
       };
       chordRow.appendChild(btn);
     });
 
-    /* बड़ा पियानो */
     const pianoKeys = [
       { sa: "Sa (सा)", note: "D4", freq: 293.66 },
       { sa: "Re (रे)", note: "E4", freq: 329.63 },
@@ -480,23 +460,22 @@
       { sa: "Sa' (सां)", note: "D5", freq: 587.33 }
     ];
     const bigPianoGrid = document.getElementById("bigPianoGrid");
-    pianoKeys.forEach((k) => {
+    pianoKeys.forEach(function(k) {
       const btn = document.createElement("button");
       btn.className = "big-key";
-      btn.innerHTML = `${k.sa} <small>${k.note}</small>`;
-      btn.onclick = () => playTone(k.freq, pianoInst, true);
+      btn.innerHTML = k.sa + " <small>" + k.note + "</small>";
+      btn.onclick = function() { playTone(k.freq, pianoInst, true); };
       bigPianoGrid.appendChild(btn);
     });
 
-    document.querySelectorAll("#pianoInstBar .inst-mini-btn").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll("#pianoInstBar .inst-mini-btn").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll("#pianoInstBar .inst-mini-btn").forEach(function(b) {
+      b.onclick = function() {
+        document.querySelectorAll("#pianoInstBar .inst-mini-btn").forEach(function(x) { x.classList.remove("active"); });
         b.classList.add("active");
         pianoInst = b.dataset.inst;
       };
     });
 
-    /* रिकॉर्डिंग कंट्रोल */
     function updateRecButtons() {
       const hasRec = recordedEvents.length > 0;
       document.getElementById("playRecGuitar").disabled = !hasRec;
@@ -516,7 +495,7 @@
         isRecording = false;
         btnEl.textContent = "⏺ धुन रिकॉर्ड करें";
         updateRecButtons();
-        stEl.textContent = `रिकॉर्ड हो गया (${recordedEvents.length} सुर)। अब चलाकर सुनो!`;
+        stEl.textContent = "रिकॉर्ड हो गया (" + recordedEvents.length + " सुर)। अब चलाकर सुनो!";
       }
     }
 
@@ -524,8 +503,8 @@
       if (!recordedEvents.length) return;
       clearAllTimers();
       document.getElementById(statusId).textContent = "रिकॉर्ड की गई धुन चल रही है...";
-      recordedEvents.forEach((ev) => {
-        const t = setTimeout(() => playTone(ev.freq, ev.mode, false), ev.time);
+      recordedEvents.forEach(function(ev) {
+        const t = setTimeout(function() { playTone(ev.freq, ev.mode, false); }, ev.time);
         timers.push(t);
       });
     }
@@ -537,15 +516,14 @@
       document.getElementById(statusId).textContent = "रिकॉर्डिंग साफ़ कर दी गई।";
     }
 
-    document.getElementById("recBtnGuitar").onclick = () => toggleRecord("guitarStatus", "recBtnGuitar");
-    document.getElementById("playRecGuitar").onclick = () => playRecorded("guitarStatus");
-    document.getElementById("clearRecGuitar").onclick = () => clearRecorded("guitarStatus");
+    document.getElementById("recBtnGuitar").onclick = function() { toggleRecord("guitarStatus", "recBtnGuitar"); };
+    document.getElementById("playRecGuitar").onclick = function() { playRecorded("guitarStatus"); };
+    document.getElementById("clearRecGuitar").onclick = function() { clearRecorded("guitarStatus"); };
 
-    document.getElementById("recBtnPiano").onclick = () => toggleRecord("pianoStatus", "recBtnPiano");
-    document.getElementById("playRecPiano").onclick = () => playRecorded("pianoStatus");
-    document.getElementById("clearRecPiano").onclick = () => clearRecorded("pianoStatus");
+    document.getElementById("recBtnPiano").onclick = function() { toggleRecord("pianoStatus", "recBtnPiano"); };
+    document.getElementById("playRecPiano").onclick = function() { playRecorded("pianoStatus"); };
+    document.getElementById("clearRecPiano").onclick = function() { clearRecorded("pianoStatus"); };
 
-    /* वॉइस व बैकग्राउंड धुन एक साथ */
     const voiceSelect = document.getElementById("voiceSelect");
     const storyStatus = document.getElementById("storyStatus");
 
@@ -558,10 +536,10 @@
         voiceSelect.appendChild(opt);
         return;
       }
-      voices.forEach((v, idx) => {
+      voices.forEach(function(v, idx) {
         const opt = document.createElement("option");
         opt.value = idx;
-        opt.textContent = `${v.name} (${v.lang})`;
+        opt.textContent = v.name + " (" + v.lang + ")";
         voiceSelect.appendChild(opt);
       });
     }
@@ -574,10 +552,10 @@
       if (mood === "none") return;
 
       if (mood === "recorded" && recordedEvents.length > 0) {
-        const maxTime = Math.max(...recordedEvents.map((e) => e.time)) + 900;
-        const runLoop = () => {
-          recordedEvents.forEach((ev) => {
-            const t = setTimeout(() => playTone(ev.freq, ev.mode, false), ev.time);
+        const maxTime = Math.max.apply(null, recordedEvents.map(function(e) { return e.time; })) + 900;
+        const runLoop = function() {
+          recordedEvents.forEach(function(ev) {
+            const t = setTimeout(function() { playTone(ev.freq, ev.mode, false); }, ev.time);
             timers.push(t);
           });
         };
@@ -586,4 +564,10 @@
       } else if (mood === "sad_piano") {
         const seq = [293.66, 349.23, 440.00, 392.00, 293.66, 329.63, 349.23, 293.66];
         let i = 0;
-        playTone(seq[0], "piano", 
+        playTone(seq[0], "piano", false);
+        bgInterval = setInterval(function() {
+          i = (i + 1) % seq.length;
+          playTone(seq[i], "piano", false);
+        }, 750);
+      } else if (mood === "soft_guitar") {
+        const seq = [146.83, 220.00, 261.63, 349.23,
