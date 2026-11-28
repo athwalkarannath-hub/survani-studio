@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurVani Studio — धुन और वॉइस स्टूडियो</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #0f1117;
+      color: #f3f4f6;
+      padding: 16px;
+    }
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #171a24;
+      border: 1px solid #282d3f;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #fbbf24; }
+    p.sub { margin: 0 0 16px; font-size: 13px; color: #9ca3af; }
+    .section {
+      background: #1e2230;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #e5e7eb; }
+    .inst-bar, .notes-grid, .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2b3145;
+      color: #fff;
+      transition: transform 0.06s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button.active { background: #e11d48; color: #fff; }
+    .note-btn {
+      flex: 1 1 85px;
+      padding: 14px 10px;
+      background: #252a3b;
+      border: 1px solid #373e57;
+    }
+    .note-btn:hover { background: #323950; }
+    .rec-btn { background: #dc2626; }
+    .play-btn { background: #16a34a; }
+    .speak-btn { background: #2563eb; }
+    textarea, select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #343b52;
+      background: #12151e;
+      color: #fff;
+      padding: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .status { font-size: 12px; color: #a5b4fc; margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>SurVani Studio — धुन और वॉइस स्टूडियो</h1>
+    <p class="sub">साज़ चुनो, नोट्स बजाओ, धुन रिकॉर्ड करो या लिखी हुई स्टोरी को आवाज़ में सुनो।</p>
+
+    <div class="section">
+      <div class="section-title">1. साज़ चुनो (गिटार के अलावा फ़िल्मी साज़)</div>
+      <div class="inst-bar" id="instBar">
+        <button data-inst="piano" class="active">🎹 पियानो</button>
+        <button data-inst="guitar">🎸 गिटार</button>
+        <button data-inst="violin">🎻 वायलिन / स्ट्रिंग्स</button>
+        <button data-inst="flute">🪈 बांसुरी</button>
+        <button data-inst="accordion">🪗 अकॉर्डियन / हारमोनियम</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">2. धुन बजाओ (क्लिक करो या कीबोर्ड A S D F G H J दबाओ)</div>
+      <div class="notes-grid" id="notesGrid"></div>
+      <div class="controls" style="margin-top: 12px;">
+        <button class="rec-btn" id="recBtn">⏺ धुन रिकॉर्ड करें</button>
+        <button class="play-btn" id="playRecBtn" disabled>▶ रिकॉर्ड की गई धुन चलाएँ</button>
+        <button id="clearRecBtn">🗑 क्लियर</button>
+      </div>
+      <div class="status" id="dhunStatus">तैयार है। किसी भी सुर पर क्लिक करें।</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">3. स्टोरी / डायलॉग लिखो और आवाज़ लगाओ</div>
+      <textarea id="storyText" rows="3" placeholder="यहाँ अपनी कहानी या डायलॉग लिखें... जैसे: कुछ बातें लफ़्ज़ों से नहीं, धुन से समझ आती हैं।"></textarea>
+      <select id="voiceSelect"></select>
+      <div class="controls">
+        <button class="speak-btn" id="speakBtn">🗣 वॉइस में बोलकर सुनाओ</button>
+        <button id="stopSpeakBtn">⏹ रोको</button>
+      </div>
+      <div class="status" id="voiceStatus">स्टोरी लिखकर आवाज़ चुनें।</div>
+    </div>
+  </div>
+
+  <script>
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let currentInst = "piano";
+    let isRecording = false;
+    let recStart = 0;
+    let recordedEvents = [];
+    let playbackTimers = [];
+
+    const notes = [
+      { label: "Sa (D4)", key: "a", freq: 293.66 },
+      { label: "Re (E4)", key: "s", freq: 329.63 },
+      { label: "Ga♭ (F4)", key: "d", freq: 349.23 },
+      { label: "Ma (G4)", key: "f", freq: 392.00 },
+      { label: "Pa (A4)", key: "g", freq: 440.00 },
+      { label: "Dha♭ (Bb4)", key: "h", freq: 466.16 },
+      { label: "Ni (C#5)", key: "j", freq: 554.37 },
+      { label: "Sa' (D5)", key: "k", freq: 587.33 }
+    ];
+
+    function ensureAudio() {
+      if (!ctx) ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+    }
+
+    function playInstrumentNote(freq, inst = currentInst, recordIt = true) {
+      ensureAudio();
+      const now = ctx.currentTime;
+
+      if (recordIt && isRecording) {
+        recordedEvents.push({ time: performance.now() - recStart, freq, inst });
+      }
+
+      if (inst === "piano") {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc1.type = "triangle";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + 1.25); osc2.stop(now + 1.25);
+      } else if (inst === "guitar") {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(freq * 5, now);
+        filter.frequency.exponentialRampToValueAtTime(freq * 1.2, now + 0.9);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.25, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 1.15);
+      } else if (inst === "violin") {
+        const osc = ctx.createOscillator();
+        const vibrato = ctx.createOscillator();
+        const vibGain = ctx.createGain();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        vibrato.frequency.setValueAtTime(5.2, now);
+        vibGain.gain.setValueAtTime(5, now);
+        vibrato.connect(vibGain);
+        vibGain.connect(osc.frequency);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        vibrato.start(now); osc.start(now);
+        vibrato.stop(now + 1.55); osc.stop(now + 1.55);
+      } else if (inst === "flute") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * 0.985, now);
+        osc.frequency.linearRampToValueAtTime(freq, now + 0.08);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 1.15);
+      } else if (inst === "accordion") {
+        [1, 1.5].forEach((mult) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq * mult, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 1.05);
+        });
+      }
+    }
+
+    const notesGrid = document.getElementById("notesGrid");
+    notes.forEach((n) => {
+      const btn = document.createElement("button");
+      btn.className = "note-btn";
+      btn.innerHTML = `${n.label}<br><small style="opacity:.7">[${n.key.toUpperCase()}]</small>`;
+      btn.onclick = () => playInstrumentNote(n.freq);
+      notesGrid.appendChild(btn);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "SELECT", "INPUT"].includes(document.activeElement.tagName)) return;
+      const found = notes.find((n) => n.key === e.key.toLowerCase());
+      if (found) playInstrumentNote(found.freq);
+    });
+
+    document.querySelectorAll("#instBar button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#instBar button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentInst = btn.dataset.inst;
+      };
+    });
+
+    const recBtn = document.getElementById("recBtn");
+    const playRecBtn = document.getElementById("playRecBtn");
+    const clearRecBtn = document.getElementById("clearRecBtn");
+    const dhunStatus = document.getElementById("dhunStatus");
+
+    recBtn.onclick = () => {
+      if (!isRecording) {
+        isRecording = true;
+        recordedEvents = [];
+        recStart = performance.now();
+        recBtn.textContent = "⏹ रिकॉर्डिंग रोकें";
+        dhunStatus.textContent = "रिकॉर्डिंग चालू है... साज़ बजाओ!";
+      } else {
+        isRecording = false;
+        recBtn.textContent = "⏺ धुन रिकॉर्ड करें";
+        playRecBtn.disabled = recordedEvents.length === 0;
+        dhunStatus.textContent = `रिकॉर्ड हो गया (${recordedEvents.length} नोट्स)। अब प्ले दबाकर सुनो।`;
+      }
+    };
+
+    playRecBtn.onclick = () => {
+      playbackTimers.forEach(clearTimeout);
+      playbackTimers = [];
+      dhunStatus.textContent = "रिकॉर्ड की गई धुन बज रही है...";
+      recordedEvents.forEach((ev) => {
+        const t = setTimeout(() => playInstrumentNote(ev.freq, ev.inst, false), ev.time);
+        playbackTimers.push(t);
+      });
+    };
+
+    clearRecBtn.onclick = () => {
+      playbackTimers.forEach(clearTimeout);
+      recordedEvents = [];
+      playRecBtn.disabled = true;
+      dhunStatus.textContent = "क्लियर कर दिया गया।";
+    };
+
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    function loadVoices() {
+      const voices = speechSynthesis.getVoices();
+      voiceSelect.innerHTML = "";
+      if (!voices.length) {
+        const opt = document.createElement("option");
+        opt.textContent = "फ़ोन की डिफ़ॉल्ट आवाज़";
+        voiceSelect.appendChild(opt);
+        return;
+      }
+      voices.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+    }
+    loadVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    document.getElementById("speakBtn").onclick = () => {
+      const text = document.getElementById("storyText").value.trim();
+      if (!text) {
+        voiceStatus.textContent = "पहले कोई लाइन या स्टोरी लिखो।";
+        return;
+      }
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = speechSynthesis.getVoices();
+      if (voices[voiceSelect.value]) utter.voice = voices[voiceSelect.value];
+      utter.rate = 0.95;
+      utter.pitch = 0.95;
+      utter.onstart = () => (voiceStatus.textContent = "आवाज़ चल रही है...");
+      utter.onend = () => (voiceStatus.textContent = "पूरा हुआ।");
+      speechSynthesis.speak(utter);
+    };
+
+    document.getElementById("stopSpeakBtn").onclick = () => {
+      speechSynthesis.cancel();
+      voiceStatus.textContent = "आवाज़ रोक दी गई।";
+    };
+  </script>
+</body>
+      </html>
