@@ -8,73 +8,37 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #1a1530 0%, #0d1017 65%);
+      background: #0d1017;
       color: #f3f4f6;
       padding: 12px;
       min-height: 100vh;
-      overflow-x: hidden;
     }
-
-    /* स्क्रीन पर चमकती लहर (Visual Flash) */
-    .stage-pulse {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(circle at center, rgba(251, 191, 36, 0.22), rgba(225, 29, 72, 0.12) 45%, transparent 75%);
-      transition: opacity 0.28s ease;
-      z-index: 5;
-    }
-    .stage-pulse.active {
-      opacity: 1;
-    }
-
-    /* उंगली पड़ते ही चमकता स्पार्क */
     .spark {
       position: fixed;
-      width: 24px;
-      height: 24px;
-      margin-left: -12px;
-      margin-top: -12px;
+      width: 22px;
+      height: 22px;
+      margin-left: -11px;
+      margin-top: -11px;
       border-radius: 50%;
       pointer-events: none;
-      background: radial-gradient(circle, #fef08a 0%, #f59e0b 55%, transparent 75%);
-      box-shadow: 0 0 18px #fbbf24, 0 0 36px #e11d48;
-      animation: sparkPop 0.55s ease-out forwards;
-      z-index: 20;
+      background: radial-gradient(circle, #fef08a 0%, #f59e0b 60%, transparent 80%);
+      animation: sparkAnim 0.45s ease-out forwards;
+      z-index: 50;
     }
-    @keyframes sparkPop {
-      0% { transform: scale(0.3); opacity: 1; }
-      100% { transform: scale(2.8); opacity: 0; }
+    @keyframes sparkAnim {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(2.4); opacity: 0; }
     }
-
-    @keyframes panelReveal {
-      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes hitGlow {
-      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85), 0 0 22px rgba(245, 158, 11, 0.8); filter: brightness(1.35); }
-      100% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); filter: brightness(1); }
-    }
-
-    .hit-effect {
-      animation: hitGlow 0.42s ease-out;
-    }
-
     .app {
-      position: relative;
-      z-index: 10;
       max-width: 820px;
       margin: 0 auto;
-      background: rgba(22, 26, 36, 0.94);
-      border: 1px solid #2d354b;
-      border-radius: 20px;
+      background: #161a24;
+      border: 1px solid #262d3d;
+      border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
     }
     .header { text-align: center; margin-bottom: 14px; }
-    h1 { margin: 0 0 4px; font-size: 23px; color: #fbbf24; text-shadow: 0 0 16px rgba(251, 191, 36, 0.25); }
+    h1 { margin: 0 0 4px; font-size: 22px; color: #fbbf24; }
     .sub { margin: 0; font-size: 13px; color: #9ca3af; }
 
     .main-menu { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
@@ -87,30 +51,11 @@
       font-size: 16px;
       font-weight: 800;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    .menu-btn:active { transform: scale(0.97); }
-    .menu-btn.active {
-      background: linear-gradient(135deg, #e11d48, #be123c);
-      border-color: #fda4af;
-      box-shadow: 0 6px 22px rgba(225, 29, 72, 0.4);
-    }
+    .menu-btn.active { background: #e11d48; border-color: #fb7185; }
 
-    .panel {
-      display: none;
-      background: #1c212f;
-      border: 1px solid #2b3246;
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .panel.active {
-      display: block;
-      animation: panelReveal 0.26s ease-out;
-    }
+    .panel { display: none; background: #1c212f; border: 1px solid #2b3246; border-radius: 16px; padding: 16px; }
+    .panel.active { display: block; }
     .panel-title { font-size: 16px; font-weight: 800; color: #fde68a; margin-bottom: 12px; }
 
     .guitar-body {
@@ -119,7 +64,6 @@
       border-radius: 18px;
       padding: 12px;
       margin-bottom: 12px;
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
     }
     .string-row {
       display: grid;
@@ -132,7 +76,7 @@
       font-size: 12px;
       font-weight: 800;
       color: #fcd34d;
-      background: rgba(0,0,0,0.42);
+      background: rgba(0,0,0,0.4);
       padding: 8px 4px;
       border-radius: 8px;
       text-align: center;
@@ -140,29 +84,27 @@
     .fret-btn {
       padding: 13px 2px;
       border-radius: 10px;
-      border: 1px solid #b45309;
+      border: 1px solid #a16207;
       background: #3b1d0e;
       color: #fef3c7;
       font-weight: 700;
       font-size: 11px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
     }
-    .fret-btn:active { background: #f59e0b; color: #111; transform: scale(0.94); }
+    .fret-btn:active { background: #f59e0b; color: #111; }
 
     .chord-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .chord-btn {
       padding: 12px 8px;
       border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, #b45309, #78350f);
+      background: #92400e;
       color: #fff;
       font-weight: 800;
       font-size: 13px;
       cursor: pointer;
-      transition: transform 0.1s ease;
     }
-    .chord-btn:active { background: #f59e0b; color: #111; transform: scale(0.96); }
+    .chord-btn:active { background: #f59e0b; color: #111; }
 
     .inst-mini-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .inst-mini-btn {
@@ -174,9 +116,8 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .inst-mini-btn.active { background: #2563eb; border-color: #93c5fd; box-shadow: 0 0 14px rgba(37, 99, 235, 0.45); }
+    .inst-mini-btn.active { background: #2563eb; border-color: #60a5fa; }
 
     .big-piano { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .big-key {
@@ -194,7 +135,6 @@
       justify-content: center;
       gap: 2px;
       box-shadow: 0 4px 0 #64748b;
-      transition: transform 0.1s ease, background 0.15s ease;
     }
     .big-key small { font-size: 11px; color: #334155; }
     .big-key:active { transform: translateY(3px); background: #fde047; }
@@ -203,9 +143,7 @@
     button.action-btn {
       border: none; border-radius: 11px; padding: 11px 14px;
       font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; background: #334155;
-      transition: transform 0.1s ease;
     }
-    button.action-btn:active { transform: scale(0.96); }
     .rec-btn { background: #dc2626; }
     .play-btn { background: #16a34a; }
     .combo-btn { background: #7c3aed; }
@@ -218,8 +156,6 @@
   </style>
 </head>
 <body>
-  <div class="stage-pulse" id="stagePulse"></div>
-
   <div class="app">
     <div class="header">
       <h1>SurVani Studio</h1>
@@ -237,42 +173,42 @@
       <div class="guitar-body">
         <div class="string-row">
           <div class="string-label">1st (E4)</div>
-          <button type="button" class="fret-btn" onclick="playTone(329.63,'guitar',true,this,event)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(349.23,'guitar',true,this,event)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(369.99,'guitar',true,this,event)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(392.00,'guitar',true,this,event)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(415.30,'guitar',true,this,event)">Fret 4</button>
+          <button type="button" class="fret-btn" onclick="playTone(329.63,'guitar',true,this)">Open</button>
+          <button type="button" class="fret-btn" onclick="playTone(349.23,'guitar',true,this)">Fret 1</button>
+          <button type="button" class="fret-btn" onclick="playTone(369.99,'guitar',true,this)">Fret 2</button>
+          <button type="button" class="fret-btn" onclick="playTone(392.00,'guitar',true,this)">Fret 3</button>
+          <button type="button" class="fret-btn" onclick="playTone(415.30,'guitar',true,this)">Fret 4</button>
         </div>
         <div class="string-row">
           <div class="string-label">2nd (B3)</div>
-          <button type="button" class="fret-btn" onclick="playTone(246.94,'guitar',true,this,event)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(261.63,'guitar',true,this,event)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(277.18,'guitar',true,this,event)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(293.66,'guitar',true,this,event)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(311.13,'guitar',true,this,event)">Fret 4</button>
+          <button type="button" class="fret-btn" onclick="playTone(246.94,'guitar',true,this)">Open</button>
+          <button type="button" class="fret-btn" onclick="playTone(261.63,'guitar',true,this)">Fret 1</button>
+          <button type="button" class="fret-btn" onclick="playTone(277.18,'guitar',true,this)">Fret 2</button>
+          <button type="button" class="fret-btn" onclick="playTone(293.66,'guitar',true,this)">Fret 3</button>
+          <button type="button" class="fret-btn" onclick="playTone(311.13,'guitar',true,this)">Fret 4</button>
         </div>
         <div class="string-row">
           <div class="string-label">3rd (G3)</div>
-          <button type="button" class="fret-btn" onclick="playTone(196.00,'guitar',true,this,event)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(207.65,'guitar',true,this,event)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(220.00,'guitar',true,this,event)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(233.08,'guitar',true,this,event)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(246.94,'guitar',true,this,event)">Fret 4</button>
+          <button type="button" class="fret-btn" onclick="playTone(196.00,'guitar',true,this)">Open</button>
+          <button type="button" class="fret-btn" onclick="playTone(207.65,'guitar',true,this)">Fret 1</button>
+          <button type="button" class="fret-btn" onclick="playTone(220.00,'guitar',true,this)">Fret 2</button>
+          <button type="button" class="fret-btn" onclick="playTone(233.08,'guitar',true,this)">Fret 3</button>
+          <button type="button" class="fret-btn" onclick="playTone(246.94,'guitar',true,this)">Fret 4</button>
         </div>
         <div class="string-row">
           <div class="string-label">4th (D3)</div>
-          <button type="button" class="fret-btn" onclick="playTone(146.83,'guitar',true,this,event)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(155.56,'guitar',true,this,event)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(164.81,'guitar',true,this,event)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(174.61,'guitar',true,this,event)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(185.00,'guitar',true,this,event)">Fret 4</button>
+          <button type="button" class="fret-btn" onclick="playTone(146.83,'guitar',true,this)">Open</button>
+          <button type="button" class="fret-btn" onclick="playTone(155.56,'guitar',true,this)">Fret 1</button>
+          <button type="button" class="fret-btn" onclick="playTone(164.81,'guitar',true,this)">Fret 2</button>
+          <button type="button" class="fret-btn" onclick="playTone(174.61,'guitar',true,this)">Fret 3</button>
+          <button type="button" class="fret-btn" onclick="playTone(185.00,'guitar',true,this)">Fret 4</button>
         </div>
 
         <div class="chord-row">
-          <button type="button" class="chord-btn" onclick="playChord([146.83,220.00,261.63,349.23],'guitar',this,event)">D Minor (दर्द)</button>
-          <button type="button" class="chord-btn" onclick="playChord([110.00,220.00,261.63,329.63],'guitar',this,event)">A Minor (याद)</button>
-          <button type="button" class="chord-btn" onclick="playChord([196.00,246.94,293.66,392.00],'guitar',this,event)">G Major (आस)</button>
-          <button type="button" class="chord-btn" onclick="playChord([174.61,220.00,261.63,349.23],'guitar',this,event)">F Major (सफ़र)</button>
+          <button type="button" class="chord-btn" onclick="playChord([146.83,220.00,261.63,349.23],'guitar',this)">D Minor (दर्द)</button>
+          <button type="button" class="chord-btn" onclick="playChord([110.00,220.00,261.63,329.63],'guitar',this)">A Minor (याद)</button>
+          <button type="button" class="chord-btn" onclick="playChord([196.00,246.94,293.66,392.00],'guitar',this)">G Major (आस)</button>
+          <button type="button" class="chord-btn" onclick="playChord([174.61,220.00,261.63,349.23],'guitar',this)">F Major (सफ़र)</button>
         </div>
       </div>
       <div class="controls">
@@ -292,14 +228,14 @@
         <button type="button" class="inst-mini-btn" onclick="setInst('accordion',this)">🪗 हारमोनियम</button>
       </div>
       <div class="big-piano">
-        <button type="button" class="big-key" onclick="playTone(293.66,curInst,true,this,event)">Sa (सा)<small>D4</small></button>
-        <button type="button" class="big-key" onclick="playTone(329.63,curInst,true,this,event)">Re (रे)<small>E4</small></button>
-        <button type="button" class="big-key" onclick="playTone(349.23,curInst,true,this,event)">Ga♭ (ग़ा)<small>F4</small></button>
-        <button type="button" class="big-key" onclick="playTone(392.00,curInst,true,this,event)">Ma (म)<small>G4</small></button>
-        <button type="button" class="big-key" onclick="playTone(440.00,curInst,true,this,event)">Pa (प)<small>A4</small></button>
-        <button type="button" class="big-key" onclick="playTone(466.16,curInst,true,this,event)">Dha♭ (ध़ा)<small>Bb4</small></button>
-        <button type="button" class="big-key" onclick="playTone(554.37,curInst,true,this,event)">Ni (नि)<small>C#5</small></button>
-        <button type="button" class="big-key" onclick="playTone(587.33,curInst,true,this,event)">Sa' (सां)<small>D5</small></button>
+        <button type="button" class="big-key" onclick="playTone(293.66,curInst,true,this)">Sa (सा)<small>D4</small></button>
+        <button type="button" class="big-key" onclick="playTone(329.63,curInst,true,this)">Re (रे)<small>E4</small></button>
+        <button type="button" class="big-key" onclick="playTone(349.23,curInst,true,this)">Ga♭ (ग़ा)<small>F4</small></button>
+        <button type="button" class="big-key" onclick="playTone(392.00,curInst,true,this)">Ma (म)<small>G4</small></button>
+        <button type="button" class="big-key" onclick="playTone(440.00,curInst,true,this)">Pa (प)<small>A4</small></button>
+        <button type="button" class="big-key" onclick="playTone(466.16,curInst,true,this)">Dha♭ (ध़ा)<small>Bb4</small></button>
+        <button type="button" class="big-key" onclick="playTone(554.37,curInst,true,this)">Ni (नि)<small>C#5</small></button>
+        <button type="button" class="big-key" onclick="playTone(587.33,curInst,true,this)">Sa' (सां)<small>D5</small></button>
       </div>
       <div class="controls">
         <button type="button" class="action-btn rec-btn" id="recBtnP" onclick="toggleRec('pianoStatus','recBtnP')">⏺ धुन रिकॉर्ड करें</button>
@@ -337,41 +273,19 @@
     var recList = [];
     var timers = [];
     var bgLoop = null;
-    var pulseTimer = null;
 
-    function triggerVisualHit(el, ev) {
-      var pulse = document.getElementById("stagePulse");
-      if (pulse) {
-        pulse.classList.add("active");
-        if (pulseTimer) clearTimeout(pulseTimer);
-        pulseTimer = setTimeout(function() { pulse.classList.remove("active"); }, 260);
-      }
-
-      if (el) {
-        el.classList.remove("hit-effect");
-        void el.offsetWidth;
-        el.classList.add("hit-effect");
-      }
-
-      var x = ev && ev.clientX ? ev.clientX : null;
-      var y = ev && ev.clientY ? ev.clientY : null;
-      if ((!x || !y) && el) {
-        var r = el.getBoundingClientRect();
-        x = r.left + r.width / 2;
-        y = r.top + r.height / 2;
-      }
-      if (x && y) {
-        var sp = document.createElement("div");
-        sp.className = "spark";
-        sp.style.left = x + "px";
-        sp.style.top = y + "px";
-        document.body.appendChild(sp);
-        setTimeout(function() { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 580);
-      }
+    function showSpark(el) {
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      var sp = document.createElement("div");
+      sp.className = "spark";
+      sp.style.left = (r.left + r.width / 2) + "px";
+      sp.style.top = (r.top + r.height / 2) + "px";
+      document.body.appendChild(sp);
+      setTimeout(function() { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 480);
     }
 
     function openTab(tabId, btn) {
-      triggerVisualHit(btn, null);
       var btns = document.querySelectorAll(".menu-btn");
       var panels = document.querySelectorAll(".panel");
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
@@ -382,7 +296,6 @@
 
     function setInst(inst, btn) {
       curInst = inst;
-      triggerVisualHit(btn, null);
       var bs = document.querySelectorAll(".inst-mini-btn");
       for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
       btn.classList.add("active");
@@ -393,9 +306,9 @@
       if (ctx.state === "suspended") ctx.resume();
     }
 
-    function playTone(freq, mode, saveRec, el, ev) {
+    function playTone(freq, mode, saveRec, el) {
       if (saveRec === undefined) saveRec = true;
-      triggerVisualHit(el, ev);
+      showSpark(el);
       ensureCtx();
       var now = ctx.currentTime;
       if (saveRec && isRec) {
@@ -431,11 +344,11 @@
       osc.stop(now + 1.35);
     }
 
-    function playChord(freqs, mode, el, ev) {
-      triggerVisualHit(el, ev);
+    function playChord(freqs, mode, el) {
+      showSpark(el);
       for (var i = 0; i < freqs.length; i++) {
         (function(f, d) {
-          timers.push(setTimeout(function() { playTone(f, mode, true, null, null); }, d));
+          timers.push(setTimeout(function() { playTone(f, mode, true, null); }, d));
         })(freqs[i], i * 60);
       }
     }
@@ -449,7 +362,6 @@
     function toggleRec(stId, btnId) {
       var st = document.getElementById(stId);
       var b = document.getElementById(btnId);
-      triggerVisualHit(b, null);
       if (!isRec) {
         isRec = true;
         recList = [];
@@ -469,7 +381,7 @@
       document.getElementById(stId).textContent = "रिकॉर्ड धुन चल रही है...";
       for (var i = 0; i < recList.length; i++) {
         (function(item) {
-          timers.push(setTimeout(function() { playTone(item.f, item.m, false, null, null); }, item.t));
+          timers.push(setTimeout(function() { playTone(item.f, item.m, false, null); }, item.t));
         })(recList[i]);
       }
     }
@@ -477,4 +389,83 @@
     function clearRec(stId) {
       recList = [];
       syncRecBtns();
-      document.getElementById(s
+      document.getElementById(stId).textContent = "रिकॉर्डिंग साफ़ हो गई।";
+    }
+
+    function loadVoices() {
+      var sel = document.getElementById("voiceSelect");
+      var vs = speechSynthesis.getVoices();
+      sel.innerHTML = "";
+      if (!vs.length) {
+        var o = document.createElement("option");
+        o.textContent = "फ़ोन की डिफ़ॉल्ट आवाज़";
+        sel.appendChild(o);
+        return;
+      }
+      for (var i = 0; i < vs.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = vs[i].name + " (" + vs[i].lang + ")";
+        sel.appendChild(opt);
+      }
+    }
+    loadVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
+
+    function stopAll() {
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers = [];
+      if (bgLoop) { clearInterval(bgLoop); bgLoop = null; }
+      speechSynthesis.cancel();
+      document.getElementById("storyStatus").textContent = "रोक दिया गया।";
+    }
+
+    function speakStory(withBg) {
+      var txt = document.getElementById("storyText").value.trim();
+      if (!txt) {
+        document.getElementById("storyStatus").textContent = "पहले स्टोरी बॉक्स में कुछ लिखो भाई!";
+        return;
+      }
+      stopAll();
+      var mood = document.getElementById("bgMoodSelect").value;
+      if (withBg && mood !== "none") {
+        if (mood === "recorded" && recList.length > 0) {
+          var maxT = 1000;
+          for (var i = 0; i < recList.length; i++) if (recList[i].t + 900 > maxT) maxT = recList[i].t + 900;
+          var runR = function() {
+            for (var k = 0; k < recList.length; k++) {
+              (function(ev) { timers.push(setTimeout(function() { playTone(ev.f, ev.m, false, null); }, ev.t)); })(recList[k]);
+            }
+          };
+          runR();
+          bgLoop = setInterval(runR, maxT);
+        } else {
+          var seq = mood === "soft_guitar"
+            ? [146.83, 220.00, 261.63, 349.23, 196.00, 246.94, 293.66, 392.00]
+            : [293.66, 349.23, 440.00, 392.00, 293.66, 329.63, 349.23, 293.66];
+          var mMode = mood === "soft_guitar" ? "guitar" : "piano";
+          var idx = 0;
+          playTone(seq[0], mMode, false, null);
+          bgLoop = setInterval(function() {
+            idx = (idx + 1) % seq.length;
+            playTone(seq[idx], mMode, false, null);
+          }, 700);
+        }
+      }
+      var u = new SpeechSynthesisUtterance(txt);
+      var vs = speechSynthesis.getVoices();
+      var sIdx = document.getElementById("voiceSelect").value;
+      if (vs[sIdx]) u.voice = vs[sIdx];
+      u.rate = 0.94;
+      u.onstart = function() {
+        document.getElementById("storyStatus").textContent = withBg ? "धुन और आवाज़ साथ चल रही है..." : "आवाज़ चल रही है...";
+      };
+      u.onend = function() {
+        stopAll();
+        document.getElementById("storyStatus").textContent = "स्टोरी पूरी हो गई।";
+      };
+      speechSynthesis.speak(u);
+    }
+  </script>
+</body>
+</html>
