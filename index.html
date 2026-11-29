@@ -68,7 +68,6 @@
     h1 { margin: 0 0 4px; font-size: 23px; color: #fbbf24; }
     .sub { margin: 0; font-size: 13px; color: #9ca3af; }
 
-    /* 1-क्लिक मूड बार */
     .mood-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -221,7 +220,6 @@
       <p class="sub">मूड चुनो, मेनू से हिस्सा खोलो — उंगलियों से बजाओ या स्टोरी के साथ धुन चलाओ</p>
     </div>
 
-    <!-- 1-क्लिक मूड -->
     <div class="mood-bar">
       <button type="button" class="mood-btn active" onclick="setMood('emotional', this)">💔 इमोशनल</button>
       <button type="button" class="mood-btn" onclick="setMood('josh', this)">🔥 जोश / दम</button>
@@ -407,7 +405,6 @@
       btn.classList.add("active");
     }
 
-    /* हल्की स्टूडियो गूंज (Delay Echo) */
     function playTone(freq, mode, saveRec, el) {
       if (saveRec === undefined) saveRec = true;
       triggerVisual(el);
@@ -473,7 +470,6 @@
       }
     }
 
-    /* ताल / बीट */
     function hitBeatStep(step) {
       ensureCtx();
       var now = ctx.currentTime;
