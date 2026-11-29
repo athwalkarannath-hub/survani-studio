@@ -8,659 +8,306 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #1d1433 0%, #0d1017 65%);
+      background: #0d1017;
       color: #f3f4f6;
       padding: 12px;
       min-height: 100vh;
-      overflow-x: hidden;
-      transition: background 0.35s ease;
     }
-    body.mood-josh { background: radial-gradient(circle at top, #36121c 0%, #0d1017 68%); }
-    body.mood-night { background: radial-gradient(circle at top, #10253b 0%, #090d14 70%); }
-
-    .stage-pulse {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(circle at center, rgba(251, 191, 36, 0.22), rgba(225, 29, 72, 0.12) 45%, transparent 75%);
-      transition: opacity 0.25s ease;
-      z-index: 5;
-    }
-    .stage-pulse.active { opacity: 1; }
-
-    .spark {
-      position: fixed;
-      width: 24px;
-      height: 24px;
-      margin-left: -12px;
-      margin-top: -12px;
-      border-radius: 50%;
-      pointer-events: none;
-      background: radial-gradient(circle, #fef08a 0%, #f59e0b 55%, transparent 75%);
-      box-shadow: 0 0 18px #fbbf24, 0 0 34px #e11d48;
-      animation: sparkAnim 0.5s ease-out forwards;
-      z-index: 40;
-    }
-    @keyframes sparkAnim {
-      0% { transform: scale(0.35); opacity: 1; }
-      100% { transform: scale(2.6); opacity: 0; }
-    }
-
-    @keyframes hitGlow {
-      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85), 0 0 22px rgba(245, 158, 11, 0.8); filter: brightness(1.3); }
-      100% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); filter: brightness(1); }
-    }
-    .hit-effect { animation: hitGlow 0.38s ease-out; }
-
     .app {
-      position: relative;
-      z-index: 10;
-      max-width: 820px;
+      max-width: 780px;
       margin: 0 auto;
-      background: rgba(22, 26, 36, 0.95);
-      border: 1px solid #2d354b;
-      border-radius: 20px;
+      background: #161a24;
+      border: 1px solid #262d3d;
+      border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
     }
-    .header { text-align: center; margin-bottom: 12px; }
-    h1 { margin: 0 0 4px; font-size: 23px; color: #fbbf24; }
+    .header { text-align: center; margin-bottom: 14px; }
+    h1 { margin: 0 0 4px; font-size: 22px; color: #fbbf24; }
     .sub { margin: 0; font-size: 13px; color: #9ca3af; }
 
-    .mood-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .mood-btn {
-      padding: 10px 6px;
+    .step-menu { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+    .step-btn {
+      padding: 13px 12px;
       border-radius: 12px;
-      border: 1px solid #333c54;
-      background: #1a202e;
-      color: #e5e7eb;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .mood-btn.active {
-      background: linear-gradient(135deg, #d97706, #b45309);
-      border-color: #fde68a;
-      color: #fff;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
-    }
-
-    .main-menu { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
-    .menu-btn {
-      padding: 15px 12px;
-      border-radius: 14px;
       border: 2px solid #2e364a;
       background: #1e2433;
       color: #fff;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .menu-btn.active {
-      background: linear-gradient(135deg, #e11d48, #be123c);
-      border-color: #fda4af;
-      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.38);
-    }
-
-    .panel { display: none; background: #1c212f; border: 1px solid #2b3246; border-radius: 16px; padding: 16px; }
-    .panel.active { display: block; }
-    .panel-title { font-size: 16px; font-weight: 800; color: #fde68a; margin-bottom: 12px; }
-
-    .guitar-body {
-      background: linear-gradient(145deg, #4a2511, #2b1408);
-      border: 2px solid #854d27;
-      border-radius: 18px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .string-row {
-      display: grid;
-      grid-template-columns: 68px repeat(5, 1fr);
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .string-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #fcd34d;
-      background: rgba(0,0,0,0.42);
-      padding: 8px 4px;
-      border-radius: 8px;
-      text-align: center;
-    }
-    .fret-btn {
-      padding: 13px 2px;
-      border-radius: 10px;
-      border: 1px solid #b45309;
-      background: #3b1d0e;
-      color: #fef3c7;
-      font-weight: 700;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .fret-btn:active { background: #f59e0b; color: #111; }
-
-    .chord-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
-    .chord-btn {
-      padding: 12px 8px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #b45309, #78350f);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .chord-btn:active { background: #f59e0b; color: #111; }
-
-    .inst-mini-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .inst-mini-btn {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #39425c;
-      background: #252c3e;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .inst-mini-btn.active { background: #2563eb; border-color: #93c5fd; }
-
-    .big-piano { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .big-key {
-      min-height: 74px;
-      border-radius: 14px;
-      border: 1px solid #475569;
-      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
-      color: #0f172a;
       font-size: 15px;
-      font-weight: 900;
+      font-weight: 800;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      box-shadow: 0 4px 0 #64748b;
+      text-align: left;
     }
-    .big-key small { font-size: 11px; color: #334155; }
-    .big-key:active { transform: translateY(3px); background: #fde047; }
+    .step-btn.active {
+      background: #e11d48;
+      border-color: #fda4af;
+    }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button.action-btn {
-      border: none; border-radius: 11px; padding: 11px 13px;
-      font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; background: #334155;
+    .step-box {
+      display: none;
+      background: #1c212f;
+      border: 1px solid #2b3246;
+      border-radius: 14px;
+      padding: 15px;
     }
-    .beat-btn { background: #0d9488; }
-    .beat-btn.on { background: #f59e0b; color: #111; }
-    .rec-btn { background: #dc2626; }
-    .play-btn { background: #16a34a; }
-    .combo-btn { background: #7c3aed; }
-    .speak-btn { background: #2563eb; }
-    textarea, select {
-      width: 100%; border-radius: 12px; border: 1px solid #374151;
-      background: #111520; color: #fff; padding: 11px; font-size: 14px; margin-bottom: 10px;
+    .step-box.active { display: block; }
+    .box-title { font-size: 15px; font-weight: 800; color: #fde68a; margin-bottom: 10px; }
+    .field-label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 5px; font-weight: 700; }
+
+    input[type="file"], input[type="number"], input[type="range"] {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #111520;
+      color: #fff;
+      padding: 9px;
+      font-size: 14px;
     }
-    .status { margin-top: 10px; font-size: 13px; color: #93c5fd; min-height: 20px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button.act {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: #334155;
+    }
+    .rec { background: #dc2626; }
+    .stop { background: #475569; }
+    .go { background: #16a34a; }
+    .mix { background: #7c3aed; }
+
+    audio { width: 100%; margin-top: 10px; }
+    .note { margin-top: 10px; font-size: 12px; color: #93c5fd; min-height: 18px; }
   </style>
 </head>
 <body>
-  <div class="stage-pulse" id="stagePulse"></div>
-
   <div class="app">
     <div class="header">
       <h1>SurVani Studio</h1>
-      <p class="sub">मूड चुनो, मेनू से हिस्सा खोलो — उंगलियों से बजाओ या स्टोरी के साथ धुन चलाओ</p>
+      <p class="sub">स्टेप-बाय-स्टेप: आवाज़ रिकॉर्ड करो, गाना चुनो, जोड़ो और एडिट करो</p>
     </div>
 
-    <div class="mood-bar">
-      <button type="button" class="mood-btn active" onclick="setMood('emotional', this)">💔 इमोशनल</button>
-      <button type="button" class="mood-btn" onclick="setMood('josh', this)">🔥 जोश / दम</button>
-      <button type="button" class="mood-btn" onclick="setMood('night', this)">🌙 रात का सन्नाटा</button>
+    <div class="step-menu">
+      <button type="button" class="step-btn active" onclick="openStep('step1', this)">1. आवाज़ रिकॉर्ड करें या गाना चुनें</button>
+      <button type="button" class="step-btn" onclick="openStep('step2', this)">2. आवाज़ और गाने को साथ जोड़ें</button>
+      <button type="button" class="step-btn" onclick="openStep('step3', this)">3. एडिटिंग (कट / टाइम / स्पीड)</button>
     </div>
 
-    <div class="main-menu">
-      <button type="button" class="menu-btn active" id="btnGuitar" onclick="openTab('guitarTab', this)">🎸 गिटार बजाओ</button>
-      <button type="button" class="menu-btn" id="btnPiano" onclick="openTab('pianoTab', this)">🎹 पियानो बजाओ</button>
-      <button type="button" class="menu-btn" id="btnStory" onclick="openTab('storyTab', this)">🎙 स्टोरी + धुन</button>
+    <!-- स्टेप 1 -->
+    <div class="step-box active" id="step1">
+      <div class="box-title">स्टेप 1: अपनी आवाज़ और गाना/धुन तैयार करें</div>
+
+      <span class="field-label">अपनी आवाज़ रिकॉर्ड करें</span>
+      <div class="btn-row">
+        <button type="button" class="act rec" id="recStartBtn" onclick="startVoiceRec()">⏺ रिकॉर्ड शुरू</button>
+        <button type="button" class="act stop" id="recStopBtn" onclick="stopVoiceRec()" disabled>⏹ रिकॉर्ड रोकें</button>
+      </div>
+      <audio id="voicePlayer" controls></audio>
+
+      <span class="field-label">फ़ोन से गाना या धुन फ़ाइल चुनें (MP3 / WAV / M4A)</span>
+      <input type="file" id="songFileInput" accept="audio/*" onchange="loadSongFile(this)" />
+      <audio id="songPlayer" controls></audio>
+
+      <div class="note" id="step1Status">पहले आवाज़ रिकॉर्ड करें या फ़ोन से गाना चुनें।</div>
     </div>
 
-    <div class="panel active" id="guitarTab">
-      <div class="panel-title">🎸 गिटार (तार और फ्रेट पर उंगली रखकर बजाओ)</div>
-      <div class="guitar-body">
-        <div class="string-row">
-          <div class="string-label">1st (E4)</div>
-          <button type="button" class="fret-btn" onclick="playTone(329.63,'guitar',true,this)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(349.23,'guitar',true,this)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(369.99,'guitar',true,this)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(392.00,'guitar',true,this)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(415.30,'guitar',true,this)">Fret 4</button>
-        </div>
-        <div class="string-row">
-          <div class="string-label">2nd (B3)</div>
-          <button type="button" class="fret-btn" onclick="playTone(246.94,'guitar',true,this)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(261.63,'guitar',true,this)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(277.18,'guitar',true,this)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(293.66,'guitar',true,this)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(311.13,'guitar',true,this)">Fret 4</button>
-        </div>
-        <div class="string-row">
-          <div class="string-label">3rd (G3)</div>
-          <button type="button" class="fret-btn" onclick="playTone(196.00,'guitar',true,this)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(207.65,'guitar',true,this)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(220.00,'guitar',true,this)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(233.08,'guitar',true,this)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(246.94,'guitar',true,this)">Fret 4</button>
-        </div>
-        <div class="string-row">
-          <div class="string-label">4th (D3)</div>
-          <button type="button" class="fret-btn" onclick="playTone(146.83,'guitar',true,this)">Open</button>
-          <button type="button" class="fret-btn" onclick="playTone(155.56,'guitar',true,this)">Fret 1</button>
-          <button type="button" class="fret-btn" onclick="playTone(164.81,'guitar',true,this)">Fret 2</button>
-          <button type="button" class="fret-btn" onclick="playTone(174.61,'guitar',true,this)">Fret 3</button>
-          <button type="button" class="fret-btn" onclick="playTone(185.00,'guitar',true,this)">Fret 4</button>
-        </div>
+    <!-- स्टेप 2 -->
+    <div class="step-box" id="step2">
+      <div class="box-title">स्टेप 2: आवाज़ और गाना साथ चलाएँ</div>
 
-        <div class="chord-row">
-          <button type="button" class="chord-btn" onclick="playChord([146.83,220.00,261.63,349.23],'guitar',this)">D Minor (दर्द)</button>
-          <button type="button" class="chord-btn" onclick="playChord([110.00,220.00,261.63,329.63],'guitar',this)">A Minor (याद)</button>
-          <button type="button" class="chord-btn" onclick="playChord([196.00,246.94,293.66,392.00],'guitar',this)">G Major (आस)</button>
-          <button type="button" class="chord-btn" onclick="playChord([174.61,220.00,261.63,349.23],'guitar',this)">F Major (सफ़र)</button>
-        </div>
+      <span class="field-label">गाने की आवाज़ (वॉल्यूम: <span id="songVolVal">50%</span>)</span>
+      <input type="range" id="songVol" min="0" max="100" value="50" oninput="applyVolumes()" />
+
+      <span class="field-label">रिकॉर्ड आवाज़ की तेज़ी (वॉल्यूम: <span id="voiceVolVal">100%</span>)</span>
+      <input type="range" id="voiceVol" min="0" max="100" value="100" oninput="applyVolumes()" />
+
+      <div class="btn-row">
+        <button type="button" class="act mix" onclick="playTogether()">🎶 दोनों साथ चलाएँ</button>
+        <button type="button" class="act stop" onclick="stopTogether()">⏹ सब रोकें</button>
       </div>
-      <div class="controls">
-        <button type="button" class="action-btn beat-btn" id="beatBtnG" onclick="toggleBeat('guitarStatus','beatBtnG')">🥁 ताल: बंद</button>
-        <button type="button" class="action-btn rec-btn" id="recBtnG" onclick="toggleRec('guitarStatus','recBtnG')">⏺ रिकॉर्ड</button>
-        <button type="button" class="action-btn play-btn" id="playBtnG" onclick="playRec('guitarStatus')" disabled>▶ चलाएँ</button>
-        <button type="button" class="action-btn" onclick="clearRec('guitarStatus')">🗑 क्लियर</button>
-      </div>
-      <div class="status" id="guitarStatus">गिटार तैयार है। किसी तार, कॉर्ड या ताल को दबाओ।</div>
+      <div class="note" id="step2Status">आवाज़ और गाना तैयार हो तो दोनों को साथ चलाकर सुनें।</div>
     </div>
 
-    <div class="panel" id="pianoTab">
-      <div class="panel-title">🎹 बड़ा पियानो (उंगलियों से दबा-दबाकर बजाओ)</div>
-      <div class="inst-mini-bar">
-        <button type="button" class="inst-mini-btn active" onclick="setInst('piano',this)">🎹 पियानो</button>
-        <button type="button" class="inst-mini-btn" onclick="setInst('violin',this)">🎻 वायलिन</button>
-        <button type="button" class="inst-mini-btn" onclick="setInst('flute',this)">🪈 बांसुरी</button>
-        <button type="button" class="inst-mini-btn" onclick="setInst('accordion',this)">🪗 हारमोनियम</button>
-      </div>
-      <div class="big-piano">
-        <button type="button" class="big-key" onclick="playTone(293.66,curInst,true,this)">Sa (सा)<small>D4</small></button>
-        <button type="button" class="big-key" onclick="playTone(329.63,curInst,true,this)">Re (रे)<small>E4</small></button>
-        <button type="button" class="big-key" onclick="playTone(349.23,curInst,true,this)">Ga♭ (ग़ा)<small>F4</small></button>
-        <button type="button" class="big-key" onclick="playTone(392.00,curInst,true,this)">Ma (म)<small>G4</small></button>
-        <button type="button" class="big-key" onclick="playTone(440.00,curInst,true,this)">Pa (प)<small>A4</small></button>
-        <button type="button" class="big-key" onclick="playTone(466.16,curInst,true,this)">Dha♭ (ध़ा)<small>Bb4</small></button>
-        <button type="button" class="big-key" onclick="playTone(554.37,curInst,true,this)">Ni (नि)<small>C#5</small></button>
-        <button type="button" class="big-key" onclick="playTone(587.33,curInst,true,this)">Sa' (सां)<small>D5</small></button>
-      </div>
-      <div class="controls">
-        <button type="button" class="action-btn beat-btn" id="beatBtnP" onclick="toggleBeat('pianoStatus','beatBtnP')">🥁 ताल: बंद</button>
-        <button type="button" class="action-btn rec-btn" id="recBtnP" onclick="toggleRec('pianoStatus','recBtnP')">⏺ रिकॉर्ड</button>
-        <button type="button" class="action-btn play-btn" id="playBtnP" onclick="playRec('pianoStatus')" disabled>▶ चलाएँ</button>
-        <button type="button" class="action-btn" onclick="clearRec('pianoStatus')">🗑 क्लियर</button>
-      </div>
-      <div class="status" id="pianoStatus">पियानो तैयार है। बड़ी कीज़ पर उंगली से बजाओ।</div>
-    </div>
+    <!-- स्टेप 3 -->
+    <div class="step-box" id="step3">
+      <div class="box-title">स्टेप 3: एडिटिंग (शुरू-अंत कट और स्पीड)</div>
 
-    <div class="panel" id="storyTab">
-      <div class="panel-title">🎙 स्टोरी लिखो और बैकग्राउंड धुन के साथ चलाओ</div>
-      <textarea id="storyText" rows="3" placeholder="यहाँ अपनी कहानी या लाइन लिखें..."></textarea>
-      <select id="voiceSelect"></select>
-      <select id="bgMoodSelect">
-        <option value="recorded">बैकग्राउंड धुन: जो तुमने अभी रिकॉर्ड की है</option>
-        <option value="sad_piano">बैकग्राउंड धुन: इमोशनल पियानो लूप</option>
-        <option value="soft_guitar">बैकग्राउंड धुन: सॉफ्ट गिटार कॉर्ड लूप</option>
-        <option value="none">बैकग्राउंड धुन: कोई नहीं (सिर्फ आवाज़)</option>
-      </select>
-      <div class="controls">
-        <button type="button" class="action-btn combo-btn" onclick="speakStory(true)">🎶 धुन और आवाज़ एक साथ चलाओ</button>
-        <button type="button" class="action-btn speak-btn" onclick="speakStory(false)">🗣 सिर्फ आवाज़ चलाओ</button>
-        <button type="button" class="action-btn" onclick="stopAll()">⏹ सब रोको</button>
+      <div class="two-col">
+        <div>
+          <span class="field-label">शुरुआत कहाँ से (सेकंड में)</span>
+          <input type="number" id="trimStart" min="0" step="0.5" value="0" />
+        </div>
+        <div>
+          <span class="field-label">अंत कहाँ तक (सेकंड में, 0 = पूरा)</span>
+          <input type="number" id="trimEnd" min="0" step="0.5" value="0" />
+        </div>
       </div>
-      <div class="status" id="storyStatus">स्टोरी लिखो और बटन दबाओ।</div>
+
+      <span class="field-label">चलाने की स्पीड (<span id="speedVal">1.0x</span>)</span>
+      <input type="range" id="playSpeed" min="0.7" max="1.4" step="0.05" value="1.0" oninput="updateSpeedLabel()" />
+
+      <div class="btn-row">
+        <button type="button" class="act go" onclick="playEdited()">✂️ एडिट किया हुआ हिस्सा चलाएँ</button>
+        <button type="button" class="act stop" onclick="stopTogether()">⏹ रोकें</button>
+      </div>
+      <div class="note" id="step3Status">शुरू और अंत का सेकंड डालकर कटा हुआ हिस्सा सुनें।</div>
     </div>
   </div>
 
   <script>
-    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-    var ctx = null;
-    var curInst = "piano";
-    var curMood = "emotional";
-    var isRec = false;
-    var recStart = 0;
-    var recList = [];
-    var timers = [];
-    var bgLoop = null;
-    var beatTimer = null;
-    var isBeatOn = false;
-    var pulseTimer = null;
+    var mediaRecorder = null;
+    var chunks = [];
+    var voiceUrl = "";
+    var songUrl = "";
+    var endWatchTimer = null;
 
-    function ensureCtx() {
-      if (!ctx) ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-    }
-
-    function triggerVisual(el) {
-      var pulse = document.getElementById("stagePulse");
-      if (pulse) {
-        pulse.classList.add("active");
-        if (pulseTimer) clearTimeout(pulseTimer);
-        pulseTimer = setTimeout(function() { pulse.classList.remove("active"); }, 220);
-      }
-      if (el) {
-        el.classList.remove("hit-effect");
-        void el.offsetWidth;
-        el.classList.add("hit-effect");
-        var r = el.getBoundingClientRect();
-        var sp = document.createElement("div");
-        sp.className = "spark";
-        sp.style.left = (r.left + r.width / 2) + "px";
-        sp.style.top = (r.top + r.height / 2) + "px";
-        document.body.appendChild(sp);
-        setTimeout(function() { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 520);
-      }
-    }
-
-    function setMood(m, btn) {
-      curMood = m;
-      document.body.classList.remove("mood-josh", "mood-night");
-      if (m === "josh") document.body.classList.add("mood-josh");
-      if (m === "night") document.body.classList.add("mood-night");
-
-      var bs = document.querySelectorAll(".mood-btn");
-      for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
-      btn.classList.add("active");
-      triggerVisual(btn);
-
-      if (isBeatOn) {
-        stopBeatOnly();
-        startBeatOnly();
-      }
-    }
-
-    function openTab(tabId, btn) {
-      triggerVisual(btn);
-      var btns = document.querySelectorAll(".menu-btn");
-      var panels = document.querySelectorAll(".panel");
+    function openStep(id, btn) {
+      var btns = document.querySelectorAll(".step-btn");
+      var boxes = document.querySelectorAll(".step-box");
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
-      for (var j = 0; j < panels.length; j++) panels[j].classList.remove("active");
+      for (var j = 0; j < boxes.length; j++) boxes[j].classList.remove("active");
       btn.classList.add("active");
-      document.getElementById(tabId).classList.add("active");
+      document.getElementById(id).classList.add("active");
     }
 
-    function setInst(inst, btn) {
-      curInst = inst;
-      triggerVisual(btn);
-      var bs = document.querySelectorAll(".inst-mini-btn");
-      for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
-      btn.classList.add("active");
-    }
-
-    function playTone(freq, mode, saveRec, el) {
-      if (saveRec === undefined) saveRec = true;
-      triggerVisual(el);
-      ensureCtx();
-      var now = ctx.currentTime;
-      if (saveRec && isRec) {
-        recList.push({ t: performance.now() - recStart, f: freq, m: mode });
-      }
-
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      var delay = ctx.createDelay(1.0);
-      var fb = ctx.createGain();
-
-      var echoTime = curMood === "night" ? 0.28 : (curMood === "emotional" ? 0.2 : 0.12);
-      var echoAmt = curMood === "josh" ? 0.12 : 0.22;
-      var dur = curMood === "night" ? 1.45 : (curMood === "josh" ? 0.9 : 1.15);
-
-      delay.delayTime.setValueAtTime(echoTime, now);
-      fb.gain.setValueAtTime(echoAmt, now);
-
-      if (mode === "guitar") {
-        osc.type = "sawtooth";
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      } else if (mode === "violin") {
-        osc.type = "sawtooth";
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.2);
-      } else if (mode === "flute") {
-        osc.type = "sine";
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      } else if (mode === "accordion") {
-        osc.type = "square";
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.85);
-      } else {
-        osc.type = "triangle";
-        gain.gain.setValueAtTime(0.27, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      }
-
-      osc.frequency.setValueAtTime(freq, now);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      gain.connect(delay);
-      delay.connect(fb);
-      fb.connect(delay);
-      delay.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + dur + 0.35);
-    }
-
-    function playChord(freqs, mode, el) {
-      triggerVisual(el);
-      var gap = curMood === "josh" ? 40 : 65;
-      for (var i = 0; i < freqs.length; i++) {
-        (function(f, d) {
-          timers.push(setTimeout(function() { playTone(f, mode, true, null); }, d));
-        })(freqs[i], i * gap);
-      }
-    }
-
-    function hitBeatStep(step) {
-      ensureCtx();
-      var now = ctx.currentTime;
-      var pulse = document.getElementById("stagePulse");
-      if (pulse) {
-        pulse.classList.add("active");
-        setTimeout(function() { pulse.classList.remove("active"); }, 110);
-      }
-
-      if (step % 2 === 0) {
-        var kick = ctx.createOscillator();
-        var kGain = ctx.createGain();
-        kick.type = "sine";
-        kick.frequency.setValueAtTime(curMood === "josh" ? 135 : 110, now);
-        kick.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-        kGain.gain.setValueAtTime(0.32, now);
-        kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        kick.connect(kGain);
-        kGain.connect(ctx.destination);
-        kick.start(now);
-        kick.stop(now + 0.2);
-      } else {
-        var tap = ctx.createOscillator();
-        var tGain = ctx.createGain();
-        tap.type = "triangle";
-        tap.frequency.setValueAtTime(curMood === "josh" ? 240 : 190, now);
-        tap.frequency.exponentialRampToValueAtTime(75, now + 0.08);
-        tGain.gain.setValueAtTime(0.14, now);
-        tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        tap.connect(tGain);
-        tGain.connect(ctx.destination);
-        tap.start(now);
-        tap.stop(now + 0.1);
-      }
-    }
-
-    function startBeatOnly() {
-      var step = 0;
-      var intervalMs = curMood === "josh" ? 360 : (curMood === "night" ? 620 : 500);
-      hitBeatStep(step++);
-      beatTimer = setInterval(function() {
-        hitBeatStep(step++);
-      }, intervalMs);
-    }
-
-    function stopBeatOnly() {
-      if (beatTimer) {
-        clearInterval(beatTimer);
-        beatTimer = null;
-      }
-    }
-
-    function toggleBeat(stId, btnId) {
-      var b1 = document.getElementById("beatBtnG");
-      var b2 = document.getElementById("beatBtnP");
-      var st = document.getElementById(stId);
-      if (!isBeatOn) {
-        isBeatOn = true;
-        startBeatOnly();
-        b1.textContent = "🥁 ताल: चालू"; b1.classList.add("on");
-        b2.textContent = "🥁 ताल: चालू"; b2.classList.add("on");
-        st.textContent = "ताल चालू हो गई — अब उंगलियों से बजाओ!";
-      } else {
-        isBeatOn = false;
-        stopBeatOnly();
-        b1.textContent = "🥁 ताल: बंद"; b1.classList.remove("on");
-        b2.textContent = "🥁 ताल: बंद"; b2.classList.remove("on");
-        st.textContent = "ताल बंद कर दी गई।";
-      }
-    }
-
-    function syncRecBtns() {
-      var has = recList.length > 0;
-      document.getElementById("playBtnG").disabled = !has;
-      document.getElementById("playBtnP").disabled = !has;
-    }
-
-    function toggleRec(stId, btnId) {
-      var st = document.getElementById(stId);
-      var b = document.getElementById(btnId);
-      if (!isRec) {
-        isRec = true;
-        recList = [];
-        recStart = performance.now();
-        b.textContent = "⏹ रोकें";
-        st.textContent = "रिकॉर्डिंग चालू है... बजाओ!";
-      } else {
-        isRec = false;
-        b.textContent = "⏺ रिकॉर्ड";
-        syncRecBtns();
-        st.textContent = "रिकॉर्ड हो गया (" + recList.length + " सुर)।";
-      }
-    }
-
-    function playRec(stId) {
-      if (!recList.length) return;
-      document.getElementById(stId).textContent = "रिकॉर्ड धुन चल रही है...";
-      for (var i = 0; i < recList.length; i++) {
-        (function(item) {
-          timers.push(setTimeout(function() { playTone(item.f, item.m, false, null); }, item.t));
-        })(recList[i]);
-      }
-    }
-
-    function clearRec(stId) {
-      recList = [];
-      syncRecBtns();
-      document.getElementById(stId).textContent = "रिकॉर्डिंग साफ़ हो गई।";
-    }
-
-    function loadVoices() {
-      var sel = document.getElementById("voiceSelect");
-      var vs = speechSynthesis.getVoices();
-      sel.innerHTML = "";
-      if (!vs.length) {
-        var o = document.createElement("option");
-        o.textContent = "फ़ोन की डिफ़ॉल्ट आवाज़";
-        sel.appendChild(o);
+    function startVoiceRec() {
+      var st = document.getElementById("step1Status");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        st.textContent = "इस ब्राउज़र में माइक रिकॉर्डिंग समर्थित नहीं है।";
         return;
       }
-      for (var i = 0; i < vs.length; i++) {
-        var opt = document.createElement("option");
-        opt.value = i;
-        opt.textContent = vs[i].name + " (" + vs[i].lang + ")";
-        sel.appendChild(opt);
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+        chunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = function(e) {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        mediaRecorder.onstop = function() {
+          var blob = new Blob(chunks, { type: "audio/webm" });
+          if (voiceUrl) URL.revokeObjectURL(voiceUrl);
+          voiceUrl = URL.createObjectURL(blob);
+          document.getElementById("voicePlayer").src = voiceUrl;
+          stream.getTracks().forEach(function(t) { t.stop(); });
+          st.textContent = "आवाज़ रिकॉर्ड हो गई! नीचे सुन सकते हैं।";
+        };
+        mediaRecorder.start();
+        document.getElementById("recStartBtn").disabled = true;
+        document.getElementById("recStopBtn").disabled = false;
+        st.textContent = "रिकॉर्डिंग चल रही है... बोलिए!";
+      }).catch(function() {
+        st.textContent = "माइक की अनुमति नहीं मिली या माइक उपलब्ध नहीं है।";
+      });
+    }
+
+    function stopVoiceRec() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      document.getElementById("recStartBtn").disabled = false;
+      document.getElementById("recStopBtn").disabled = true;
+    }
+
+    function loadSongFile(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (songUrl) URL.revokeObjectURL(songUrl);
+      songUrl = URL.createObjectURL(file);
+      document.getElementById("songPlayer").src = songUrl;
+      applyVolumes();
+      document.getElementById("step1Status").textContent = "गाना लोड हो गया: " + file.name;
+    }
+
+    function applyVolumes() {
+      var sv = Number(document.getElementById("songVol").value) / 100;
+      var vv = Number(document.getElementById("voiceVol").value) / 100;
+      document.getElementById("songVolVal").textContent = Math.round(sv * 100) + "%";
+      document.getElementById("voiceVolVal").textContent = Math.round(vv * 100) + "%";
+      document.getElementById("songPlayer").volume = sv;
+      document.getElementById("voicePlayer").volume = vv;
+    }
+
+    function updateSpeedLabel() {
+      var sp = Number(document.getElementById("playSpeed").value).toFixed(2);
+      document.getElementById("speedVal").textContent = sp + "x";
+    }
+
+    function stopTogether() {
+      var vp = document.getElementById("voicePlayer");
+      var sp = document.getElementById("songPlayer");
+      vp.pause();
+      sp.pause();
+      if (endWatchTimer) {
+        clearTimeout(endWatchTimer);
+        endWatchTimer = null;
       }
     }
-    loadVoices();
-    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
 
-    function stopAll() {
-      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
-      timers = [];
-      if (bgLoop) { clearInterval(bgLoop); bgLoop = null; }
-      stopBeatOnly();
-      isBeatOn = false;
-      var b1 = document.getElementById("beatBtnG");
-      var b2 = document.getElementById("beatBtnP");
-      if (b1) { b1.textContent = "🥁 ताल: बंद"; b1.classList.remove("on"); }
-      if (b2) { b2.textContent = "🥁 ताल: बंद"; b2.classList.remove("on"); }
-      speechSynthesis.cancel();
-      document.getElementById("storyStatus").textContent = "रोक दिया गया।";
+    function playTogether() {
+      stopTogether();
+      applyVolumes();
+      var vp = document.getElementById("voicePlayer");
+      var sp = document.getElementById("songPlayer");
+      var st = document.getElementById("step2Status");
+      var startedAny = false;
+
+      if (sp.src) {
+        sp.playbackRate = 1.0;
+        sp.play().catch(function(){});
+        startedAny = true;
+      }
+      if (vp.src) {
+        vp.playbackRate = 1.0;
+        vp.play().catch(function(){});
+        startedAny = true;
+      }
+
+      st.textContent = startedAny
+        ? "आवाज़ और गाना साथ चल रहे हैं।"
+        : "पहले स्टेप 1 में आवाज़ रिकॉर्ड करें या गाना चुनें।";
     }
 
-    function speakStory(withBg) {
-      var txt = document.getElementById("storyText").value.trim();
-      if (!txt) {
-        document.getElementById("storyStatus").textContent = "पहले स्टोरी बॉक्स में कुछ लिखो भाई!";
+    function playEdited() {
+      stopTogether();
+      applyVolumes();
+      var startSec = Math.max(0, Number(document.getElementById("trimStart").value) || 0);
+      var endSec = Math.max(0, Number(document.getElementById("trimEnd").value) || 0);
+      var rate = Number(document.getElementById("playSpeed").value) || 1.0;
+
+      var vp = document.getElementById("voicePlayer");
+      var sp = document.getElementById("songPlayer");
+      var st = document.getElementById("step3Status");
+      var activeCount = 0;
+
+      if (sp.src) {
+        sp.currentTime = startSec;
+        sp.playbackRate = rate;
+        sp.play().catch(function(){});
+        activeCount++;
+      }
+      if (vp.src) {
+        vp.currentTime = startSec;
+        vp.playbackRate = rate;
+        vp.play().catch(function(){});
+        activeCount++;
+      }
+
+      if (!activeCount) {
+        st.textContent = "चलाने के लिए पहले आवाज़ या गाना लोड करें।";
         return;
       }
-      stopAll();
-      var moodSel = document.getElementById("bgMoodSelect").value;
-      if (withBg && moodSel !== "none") {
-        if (moodSel === "recorded" && recList.length > 0) {
-          var maxT = 1000;
-          for (var i = 0; i < recList.length; i++) if (recList[i].t + 900 > maxT) maxT = recList[i].t + 900;
-          var runR = function() {
-            for (var k = 0; k < recList.length; k++) {
-              (function(ev) { timers.push(setTimeout(function() { playTone(ev.f, ev.m, false, null); }, ev.t)); })(recList[k]);
-            }
-          };
-          runR();
-          bgLoop = setInterval(runR, maxT);
-        } else {
-          var seq = moodSel === "soft_guitar"
-            ? [146.83, 220.00, 261.63, 349.23, 196.00, 246.94, 293.66, 392.00]
-            : [293.66, 349.23, 440.00, 392.00, 293.66, 329.63, 349.23, 293.66];
-          var mMode = moodSel === "soft_guitar" ? "guitar" : "piano";
-          var idx = 0;
-          playTone(seq[0], mMode, false, null);
-          bgLoop = setInterval(function() {
-            idx = (idx + 1) % seq.length;
-            playTone(seq[idx], mMode, false, null);
-          }, curMood === "josh" ? 500 : 720);
-        }
-      }
 
-      var u = new SpeechSynthesisUtterance(txt);
-      var vs = speechSynthesis.getVoices();
-      var sIdx = document.getElementById("voiceSelect").value;
-      if (vs[sIdx]) u.voice = vs[sIdx];
-      u.rate = curMood === "josh" ? 1.06 : (curMood === "night" ? 0.86 : 0.94);
-      u.pitch = curMood === "night" ? 0.85 : 0.96;
-      u.onstart = function() {
-        document.getElementById("storyStatus").textContent = withBg ? "धुन और आवाज़ साथ चल रही है..." : "आवाज़ चल रही है...";
-      };
-      u.onend = function() {
-        stopAll();
-        document.getElementById("storyStatus").textContent = "स्टोरी पूरी हो गई।";
-      };
-      speechSynthesis.speak(u);
+      if (endSec > startSec) {
+        var spanMs = ((endSec - startSec) / rate) * 1000;
+        endWatchTimer = setTimeout(function() {
+          stopTogether();
+          st.textContent = "एडिट किया हुआ हिस्सा (" + startSec + "s से " + endSec + "s) पूरा हुआ।";
+        }, spanMs);
+      }
+      st.textContent = "एडिट मोड में चल रहा है (" + startSec + "s से, स्पीड " + rate.toFixed(2) + "x)।";
     }
   </script>
 </body>
