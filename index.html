@@ -8,38 +8,89 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: #0d1017;
+      background: radial-gradient(circle at top, #1d1433 0%, #0d1017 65%);
       color: #f3f4f6;
       padding: 12px;
       min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
     }
+    body.mood-josh { background: radial-gradient(circle at top, #36121c 0%, #0d1017 68%); }
+    body.mood-night { background: radial-gradient(circle at top, #10253b 0%, #090d14 70%); }
+
+    .stage-pulse {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(251, 191, 36, 0.22), rgba(225, 29, 72, 0.12) 45%, transparent 75%);
+      transition: opacity 0.25s ease;
+      z-index: 5;
+    }
+    .stage-pulse.active { opacity: 1; }
+
     .spark {
       position: fixed;
-      width: 22px;
-      height: 22px;
-      margin-left: -11px;
-      margin-top: -11px;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
       border-radius: 50%;
       pointer-events: none;
-      background: radial-gradient(circle, #fef08a 0%, #f59e0b 60%, transparent 80%);
-      animation: sparkAnim 0.45s ease-out forwards;
-      z-index: 50;
+      background: radial-gradient(circle, #fef08a 0%, #f59e0b 55%, transparent 75%);
+      box-shadow: 0 0 18px #fbbf24, 0 0 34px #e11d48;
+      animation: sparkAnim 0.5s ease-out forwards;
+      z-index: 40;
     }
     @keyframes sparkAnim {
-      0% { transform: scale(0.4); opacity: 1; }
-      100% { transform: scale(2.4); opacity: 0; }
+      0% { transform: scale(0.35); opacity: 1; }
+      100% { transform: scale(2.6); opacity: 0; }
     }
+
+    @keyframes hitGlow {
+      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85), 0 0 22px rgba(245, 158, 11, 0.8); filter: brightness(1.3); }
+      100% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); filter: brightness(1); }
+    }
+    .hit-effect { animation: hitGlow 0.38s ease-out; }
+
     .app {
+      position: relative;
+      z-index: 10;
       max-width: 820px;
       margin: 0 auto;
-      background: #161a24;
-      border: 1px solid #262d3d;
-      border-radius: 18px;
+      background: rgba(22, 26, 36, 0.95);
+      border: 1px solid #2d354b;
+      border-radius: 20px;
       padding: 16px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
     }
-    .header { text-align: center; margin-bottom: 14px; }
-    h1 { margin: 0 0 4px; font-size: 22px; color: #fbbf24; }
+    .header { text-align: center; margin-bottom: 12px; }
+    h1 { margin: 0 0 4px; font-size: 23px; color: #fbbf24; }
     .sub { margin: 0; font-size: 13px; color: #9ca3af; }
+
+    /* 1-क्लिक मूड बार */
+    .mood-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mood-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid #333c54;
+      background: #1a202e;
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mood-btn.active {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fde68a;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+    }
 
     .main-menu { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
     .menu-btn {
@@ -52,7 +103,11 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .menu-btn.active { background: #e11d48; border-color: #fb7185; }
+    .menu-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fda4af;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.38);
+    }
 
     .panel { display: none; background: #1c212f; border: 1px solid #2b3246; border-radius: 16px; padding: 16px; }
     .panel.active { display: block; }
@@ -76,7 +131,7 @@
       font-size: 12px;
       font-weight: 800;
       color: #fcd34d;
-      background: rgba(0,0,0,0.4);
+      background: rgba(0,0,0,0.42);
       padding: 8px 4px;
       border-radius: 8px;
       text-align: center;
@@ -84,7 +139,7 @@
     .fret-btn {
       padding: 13px 2px;
       border-radius: 10px;
-      border: 1px solid #a16207;
+      border: 1px solid #b45309;
       background: #3b1d0e;
       color: #fef3c7;
       font-weight: 700;
@@ -98,7 +153,7 @@
       padding: 12px 8px;
       border-radius: 12px;
       border: none;
-      background: #92400e;
+      background: linear-gradient(135deg, #b45309, #78350f);
       color: #fff;
       font-weight: 800;
       font-size: 13px;
@@ -117,7 +172,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .inst-mini-btn.active { background: #2563eb; border-color: #60a5fa; }
+    .inst-mini-btn.active { background: #2563eb; border-color: #93c5fd; }
 
     .big-piano { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .big-key {
@@ -141,9 +196,11 @@
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button.action-btn {
-      border: none; border-radius: 11px; padding: 11px 14px;
+      border: none; border-radius: 11px; padding: 11px 13px;
       font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; background: #334155;
     }
+    .beat-btn { background: #0d9488; }
+    .beat-btn.on { background: #f59e0b; color: #111; }
     .rec-btn { background: #dc2626; }
     .play-btn { background: #16a34a; }
     .combo-btn { background: #7c3aed; }
@@ -156,10 +213,19 @@
   </style>
 </head>
 <body>
+  <div class="stage-pulse" id="stagePulse"></div>
+
   <div class="app">
     <div class="header">
       <h1>SurVani Studio</h1>
-      <p class="sub">मेनू से एक हिस्सा चुनो — उंगलियों से बजाओ या स्टोरी के साथ धुन चलाओ</p>
+      <p class="sub">मूड चुनो, मेनू से हिस्सा खोलो — उंगलियों से बजाओ या स्टोरी के साथ धुन चलाओ</p>
+    </div>
+
+    <!-- 1-क्लिक मूड -->
+    <div class="mood-bar">
+      <button type="button" class="mood-btn active" onclick="setMood('emotional', this)">💔 इमोशनल</button>
+      <button type="button" class="mood-btn" onclick="setMood('josh', this)">🔥 जोश / दम</button>
+      <button type="button" class="mood-btn" onclick="setMood('night', this)">🌙 रात का सन्नाटा</button>
     </div>
 
     <div class="main-menu">
@@ -212,11 +278,12 @@
         </div>
       </div>
       <div class="controls">
-        <button type="button" class="action-btn rec-btn" id="recBtnG" onclick="toggleRec('guitarStatus','recBtnG')">⏺ धुन रिकॉर्ड करें</button>
-        <button type="button" class="action-btn play-btn" id="playBtnG" onclick="playRec('guitarStatus')" disabled>▶ रिकॉर्ड धुन चलाएँ</button>
+        <button type="button" class="action-btn beat-btn" id="beatBtnG" onclick="toggleBeat('guitarStatus','beatBtnG')">🥁 ताल: बंद</button>
+        <button type="button" class="action-btn rec-btn" id="recBtnG" onclick="toggleRec('guitarStatus','recBtnG')">⏺ रिकॉर्ड</button>
+        <button type="button" class="action-btn play-btn" id="playBtnG" onclick="playRec('guitarStatus')" disabled>▶ चलाएँ</button>
         <button type="button" class="action-btn" onclick="clearRec('guitarStatus')">🗑 क्लियर</button>
       </div>
-      <div class="status" id="guitarStatus">गिटार तैयार है। किसी तार या कॉर्ड को दबाओ।</div>
+      <div class="status" id="guitarStatus">गिटार तैयार है। किसी तार, कॉर्ड या ताल को दबाओ।</div>
     </div>
 
     <div class="panel" id="pianoTab">
@@ -238,8 +305,9 @@
         <button type="button" class="big-key" onclick="playTone(587.33,curInst,true,this)">Sa' (सां)<small>D5</small></button>
       </div>
       <div class="controls">
-        <button type="button" class="action-btn rec-btn" id="recBtnP" onclick="toggleRec('pianoStatus','recBtnP')">⏺ धुन रिकॉर्ड करें</button>
-        <button type="button" class="action-btn play-btn" id="playBtnP" onclick="playRec('pianoStatus')" disabled>▶ रिकॉर्ड धुन चलाएँ</button>
+        <button type="button" class="action-btn beat-btn" id="beatBtnP" onclick="toggleBeat('pianoStatus','beatBtnP')">🥁 ताल: बंद</button>
+        <button type="button" class="action-btn rec-btn" id="recBtnP" onclick="toggleRec('pianoStatus','recBtnP')">⏺ रिकॉर्ड</button>
+        <button type="button" class="action-btn play-btn" id="playBtnP" onclick="playRec('pianoStatus')" disabled>▶ चलाएँ</button>
         <button type="button" class="action-btn" onclick="clearRec('pianoStatus')">🗑 क्लियर</button>
       </div>
       <div class="status" id="pianoStatus">पियानो तैयार है। बड़ी कीज़ पर उंगली से बजाओ।</div>
@@ -268,24 +336,61 @@
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
     var ctx = null;
     var curInst = "piano";
+    var curMood = "emotional";
     var isRec = false;
     var recStart = 0;
     var recList = [];
     var timers = [];
     var bgLoop = null;
+    var beatTimer = null;
+    var isBeatOn = false;
+    var pulseTimer = null;
 
-    function showSpark(el) {
-      if (!el) return;
-      var r = el.getBoundingClientRect();
-      var sp = document.createElement("div");
-      sp.className = "spark";
-      sp.style.left = (r.left + r.width / 2) + "px";
-      sp.style.top = (r.top + r.height / 2) + "px";
-      document.body.appendChild(sp);
-      setTimeout(function() { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 480);
+    function ensureCtx() {
+      if (!ctx) ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+    }
+
+    function triggerVisual(el) {
+      var pulse = document.getElementById("stagePulse");
+      if (pulse) {
+        pulse.classList.add("active");
+        if (pulseTimer) clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(function() { pulse.classList.remove("active"); }, 220);
+      }
+      if (el) {
+        el.classList.remove("hit-effect");
+        void el.offsetWidth;
+        el.classList.add("hit-effect");
+        var r = el.getBoundingClientRect();
+        var sp = document.createElement("div");
+        sp.className = "spark";
+        sp.style.left = (r.left + r.width / 2) + "px";
+        sp.style.top = (r.top + r.height / 2) + "px";
+        document.body.appendChild(sp);
+        setTimeout(function() { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 520);
+      }
+    }
+
+    function setMood(m, btn) {
+      curMood = m;
+      document.body.classList.remove("mood-josh", "mood-night");
+      if (m === "josh") document.body.classList.add("mood-josh");
+      if (m === "night") document.body.classList.add("mood-night");
+
+      var bs = document.querySelectorAll(".mood-btn");
+      for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
+      btn.classList.add("active");
+      triggerVisual(btn);
+
+      if (isBeatOn) {
+        stopBeatOnly();
+        startBeatOnly();
+      }
     }
 
     function openTab(tabId, btn) {
+      triggerVisual(btn);
       var btns = document.querySelectorAll(".menu-btn");
       var panels = document.querySelectorAll(".panel");
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
@@ -296,60 +401,147 @@
 
     function setInst(inst, btn) {
       curInst = inst;
+      triggerVisual(btn);
       var bs = document.querySelectorAll(".inst-mini-btn");
       for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
       btn.classList.add("active");
     }
 
-    function ensureCtx() {
-      if (!ctx) ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-    }
-
+    /* हल्की स्टूडियो गूंज (Delay Echo) */
     function playTone(freq, mode, saveRec, el) {
       if (saveRec === undefined) saveRec = true;
-      showSpark(el);
+      triggerVisual(el);
       ensureCtx();
       var now = ctx.currentTime;
       if (saveRec && isRec) {
         recList.push({ t: performance.now() - recStart, f: freq, m: mode });
       }
+
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
+      var delay = ctx.createDelay(1.0);
+      var fb = ctx.createGain();
+
+      var echoTime = curMood === "night" ? 0.28 : (curMood === "emotional" ? 0.2 : 0.12);
+      var echoAmt = curMood === "josh" ? 0.12 : 0.22;
+      var dur = curMood === "night" ? 1.45 : (curMood === "josh" ? 0.9 : 1.15);
+
+      delay.delayTime.setValueAtTime(echoTime, now);
+      fb.gain.setValueAtTime(echoAmt, now);
+
       if (mode === "guitar") {
         osc.type = "sawtooth";
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       } else if (mode === "violin") {
         osc.type = "sawtooth";
         gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.2);
       } else if (mode === "flute") {
         osc.type = "sine";
         gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       } else if (mode === "accordion") {
         osc.type = "square";
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.85);
       } else {
         osc.type = "triangle";
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        gain.gain.setValueAtTime(0.27, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       }
+
       osc.frequency.setValueAtTime(freq, now);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      gain.connect(delay);
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(ctx.destination);
+
       osc.start(now);
-      osc.stop(now + 1.35);
+      osc.stop(now + dur + 0.35);
     }
 
     function playChord(freqs, mode, el) {
-      showSpark(el);
+      triggerVisual(el);
+      var gap = curMood === "josh" ? 40 : 65;
       for (var i = 0; i < freqs.length; i++) {
         (function(f, d) {
           timers.push(setTimeout(function() { playTone(f, mode, true, null); }, d));
-        })(freqs[i], i * 60);
+        })(freqs[i], i * gap);
+      }
+    }
+
+    /* ताल / बीट */
+    function hitBeatStep(step) {
+      ensureCtx();
+      var now = ctx.currentTime;
+      var pulse = document.getElementById("stagePulse");
+      if (pulse) {
+        pulse.classList.add("active");
+        setTimeout(function() { pulse.classList.remove("active"); }, 110);
+      }
+
+      if (step % 2 === 0) {
+        var kick = ctx.createOscillator();
+        var kGain = ctx.createGain();
+        kick.type = "sine";
+        kick.frequency.setValueAtTime(curMood === "josh" ? 135 : 110, now);
+        kick.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        kGain.gain.setValueAtTime(0.32, now);
+        kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        kick.connect(kGain);
+        kGain.connect(ctx.destination);
+        kick.start(now);
+        kick.stop(now + 0.2);
+      } else {
+        var tap = ctx.createOscillator();
+        var tGain = ctx.createGain();
+        tap.type = "triangle";
+        tap.frequency.setValueAtTime(curMood === "josh" ? 240 : 190, now);
+        tap.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+        tGain.gain.setValueAtTime(0.14, now);
+        tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        tap.connect(tGain);
+        tGain.connect(ctx.destination);
+        tap.start(now);
+        tap.stop(now + 0.1);
+      }
+    }
+
+    function startBeatOnly() {
+      var step = 0;
+      var intervalMs = curMood === "josh" ? 360 : (curMood === "night" ? 620 : 500);
+      hitBeatStep(step++);
+      beatTimer = setInterval(function() {
+        hitBeatStep(step++);
+      }, intervalMs);
+    }
+
+    function stopBeatOnly() {
+      if (beatTimer) {
+        clearInterval(beatTimer);
+        beatTimer = null;
+      }
+    }
+
+    function toggleBeat(stId, btnId) {
+      var b1 = document.getElementById("beatBtnG");
+      var b2 = document.getElementById("beatBtnP");
+      var st = document.getElementById(stId);
+      if (!isBeatOn) {
+        isBeatOn = true;
+        startBeatOnly();
+        b1.textContent = "🥁 ताल: चालू"; b1.classList.add("on");
+        b2.textContent = "🥁 ताल: चालू"; b2.classList.add("on");
+        st.textContent = "ताल चालू हो गई — अब उंगलियों से बजाओ!";
+      } else {
+        isBeatOn = false;
+        stopBeatOnly();
+        b1.textContent = "🥁 ताल: बंद"; b1.classList.remove("on");
+        b2.textContent = "🥁 ताल: बंद"; b2.classList.remove("on");
+        st.textContent = "ताल बंद कर दी गई।";
       }
     }
 
@@ -366,11 +558,11 @@
         isRec = true;
         recList = [];
         recStart = performance.now();
-        b.textContent = "⏹ रिकॉर्डिंग रोकें";
+        b.textContent = "⏹ रोकें";
         st.textContent = "रिकॉर्डिंग चालू है... बजाओ!";
       } else {
         isRec = false;
-        b.textContent = "⏺ धुन रिकॉर्ड करें";
+        b.textContent = "⏺ रिकॉर्ड";
         syncRecBtns();
         st.textContent = "रिकॉर्ड हो गया (" + recList.length + " सुर)।";
       }
@@ -416,6 +608,12 @@
       for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
       timers = [];
       if (bgLoop) { clearInterval(bgLoop); bgLoop = null; }
+      stopBeatOnly();
+      isBeatOn = false;
+      var b1 = document.getElementById("beatBtnG");
+      var b2 = document.getElementById("beatBtnP");
+      if (b1) { b1.textContent = "🥁 ताल: बंद"; b1.classList.remove("on"); }
+      if (b2) { b2.textContent = "🥁 ताल: बंद"; b2.classList.remove("on"); }
       speechSynthesis.cancel();
       document.getElementById("storyStatus").textContent = "रोक दिया गया।";
     }
@@ -427,9 +625,9 @@
         return;
       }
       stopAll();
-      var mood = document.getElementById("bgMoodSelect").value;
-      if (withBg && mood !== "none") {
-        if (mood === "recorded" && recList.length > 0) {
+      var moodSel = document.getElementById("bgMoodSelect").value;
+      if (withBg && moodSel !== "none") {
+        if (moodSel === "recorded" && recList.length > 0) {
           var maxT = 1000;
           for (var i = 0; i < recList.length; i++) if (recList[i].t + 900 > maxT) maxT = recList[i].t + 900;
           var runR = function() {
@@ -440,23 +638,25 @@
           runR();
           bgLoop = setInterval(runR, maxT);
         } else {
-          var seq = mood === "soft_guitar"
+          var seq = moodSel === "soft_guitar"
             ? [146.83, 220.00, 261.63, 349.23, 196.00, 246.94, 293.66, 392.00]
             : [293.66, 349.23, 440.00, 392.00, 293.66, 329.63, 349.23, 293.66];
-          var mMode = mood === "soft_guitar" ? "guitar" : "piano";
+          var mMode = moodSel === "soft_guitar" ? "guitar" : "piano";
           var idx = 0;
           playTone(seq[0], mMode, false, null);
           bgLoop = setInterval(function() {
             idx = (idx + 1) % seq.length;
             playTone(seq[idx], mMode, false, null);
-          }, 700);
+          }, curMood === "josh" ? 500 : 720);
         }
       }
+
       var u = new SpeechSynthesisUtterance(txt);
       var vs = speechSynthesis.getVoices();
       var sIdx = document.getElementById("voiceSelect").value;
       if (vs[sIdx]) u.voice = vs[sIdx];
-      u.rate = 0.94;
+      u.rate = curMood === "josh" ? 1.06 : (curMood === "night" ? 0.86 : 0.94);
+      u.pitch = curMood === "night" ? 0.85 : 0.96;
       u.onstart = function() {
         document.getElementById("storyStatus").textContent = withBg ? "धुन और आवाज़ साथ चल रही है..." : "आवाज़ चल रही है...";
       };
