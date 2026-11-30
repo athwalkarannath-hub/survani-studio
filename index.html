@@ -14,7 +14,6 @@
       min-height: 100vh;
     }
 
-    /* चौड़ी स्क्रीन (Landscape Movie Style) मोड */
     body.wide-mode {
       padding: 4px;
       overflow: hidden;
@@ -50,7 +49,7 @@
       justify-content: space-around;
     }
     body.wide-mode .flute-tube {
-      height: 56vh;
+      height: 58vh;
       align-items: center;
     }
 
@@ -66,7 +65,6 @@
     h1 { margin: 0 0 4px; font-size: 22px; color: #fbbf24; }
     .sub { margin: 0; font-size: 13px; color: #9ca3af; }
 
-    /* स्टेप-बाय-स्टेप मेनू */
     .step-nav {
       display: grid;
       grid-template-columns: 1fr;
@@ -132,7 +130,7 @@
     }
     .inst-btn.active { background: #2563eb; border-color: #93c5fd; }
 
-    /* असली चौड़ा पियानो */
+    /* पियानो */
     .piano-board {
       position: relative;
       width: 100%;
@@ -160,7 +158,7 @@
       cursor: pointer;
       box-shadow: 0 4px 0 #475569;
     }
-    .w-key.pressed, .w-key:active {
+    .w-key.pressed {
       background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
       transform: translateY(2px);
     }
@@ -184,12 +182,12 @@
       cursor: pointer;
       box-shadow: 0 3px 6px rgba(0,0,0,0.7);
     }
-    .b-key.pressed, .b-key:active {
+    .b-key.pressed {
       background: #e11d48;
       transform: translateY(2px);
     }
 
-    /* असली चौड़ा गिटार */
+    /* गिटार */
     .guitar-neck {
       background: linear-gradient(180deg, #43200f 0%, #241006 100%);
       border: 2px solid #854d27;
@@ -236,32 +234,32 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .g-fret.pressed, .g-fret:active {
+    .g-fret.pressed {
       background: #f59e0b;
       color: #111;
       box-shadow: 0 0 14px #fbbf24;
     }
 
-    /* उंगलियों से बजाने वाली बांसुरी */
+    /* कृष्ण / मूवी स्टाइल बांसुरी (दबाए रखने पर लगातार बजने वाली) */
     .flute-tube {
-      background: linear-gradient(90deg, #5c3a16 0%, #8a5a24 25%, #a16b2b 50%, #784c1c 75%, #4a2e10 100%);
-      border: 2px solid #d99b4e;
-      border-radius: 26px;
-      padding: 18px 10px;
+      background: linear-gradient(90deg, #4a2e10 0%, #8a5a24 22%, #b67a32 50%, #7d4f1d 78%, #3f260c 100%);
+      border: 2px solid #eab308;
+      border-radius: 28px;
+      padding: 20px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
       overflow-x: auto;
-      box-shadow: inset 0 4px 12px rgba(255,220,150,0.22), 0 8px 24px rgba(0,0,0,0.55);
+      box-shadow: inset 0 5px 14px rgba(254, 240, 138, 0.25), 0 10px 26px rgba(0, 0, 0, 0.65);
     }
     .flute-hole {
       min-width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #1f2937, #05070a 75%);
-      border: 3px solid #fde68a;
-      color: #fef3c7;
+      background: radial-gradient(circle at 35% 35%, #1e293b, #05070a 78%);
+      border: 3px solid #fde047;
+      color: #fef9c3;
       font-size: 13px;
       font-weight: 900;
       display: flex;
@@ -270,12 +268,13 @@
       cursor: pointer;
       flex: 1;
       box-shadow: inset 0 3px 8px #000;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
     }
-    .flute-hole.pressed, .flute-hole:active {
-      background: radial-gradient(circle, #fef08a, #f59e0b);
+    .flute-hole.pressed {
+      background: radial-gradient(circle, #fef9c3 0%, #f59e0b 75%);
       color: #111;
-      transform: scale(0.94);
-      box-shadow: 0 0 18px #fbbf24;
+      transform: scale(0.92);
+      box-shadow: 0 0 22px #fbbf24, 0 0 36px rgba(245, 158, 11, 0.65);
     }
 
     .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
@@ -310,18 +309,17 @@
   <div class="app">
     <div class="header">
       <h1>SurVani Studio</h1>
-      <p class="sub">स्टेप-बाय-स्टेप चुनो — चौड़ी स्क्रीन करके दोनों हाथों की उंगलियों से बजाओ</p>
+      <p class="sub">स्टेप-बाय-स्टेप चुनो — चौड़ी स्क्रीन करके उंगलियों से बजाओ</p>
     </div>
 
-    <!-- स्टेप-बाय-स्टेप मेनू -->
     <div class="step-nav">
       <button type="button" class="step-btn active" onclick="openStep('pianoPanel', this)">1. 🎹 असली चौड़ा पियानो बजाएँ</button>
       <button type="button" class="step-btn" onclick="openStep('guitarPanel', this)">2. 🎸 असली तारों वाला गिटार बजाएँ</button>
-      <button type="button" class="step-btn" onclick="openStep('flutePanel', this)">3. 🪈 उंगलियों से बांसुरी बजाएँ</button>
+      <button type="button" class="step-btn" onclick="openStep('flutePanel', this)">3. 🪈 कृष्ण / मूवी बांसुरी (दबाए रखो, बजती रहे)</button>
       <button type="button" class="step-btn" onclick="openStep('voicePanel', this)">4. 🎙 आवाज़ + धुन साथ जोड़ें</button>
     </div>
 
-    <!-- स्टेप 1: असली पियानो -->
+    <!-- स्टेप 1: पियानो -->
     <div class="panel active" id="pianoPanel">
       <div class="top-bar">
         <span class="panel-title">🎹 पियानो (उंगली रखकर या फिसलाकर बजाओ)</span>
@@ -364,7 +362,7 @@
       <div class="status" id="pStatus">चौड़ी स्क्रीन दबाओ — फ़ोन आड़ा होकर पूरा पियानो बन जाएगा!</div>
     </div>
 
-    <!-- स्टेप 2: असली गिटार -->
+    <!-- स्टेप 2: गिटार -->
     <div class="panel" id="guitarPanel">
       <div class="top-bar">
         <span class="panel-title">🎸 गिटार (तारों पर उंगली रखकर बजाओ)</span>
@@ -427,10 +425,10 @@
       <div class="status" id="gStatus">तारों पर उंगली रखकर या फिसलाकर गिटार बजाओ।</div>
     </div>
 
-    <!-- स्टेप 3: बांसुरी -->
+    <!-- स्टेप 3: कृष्ण / मूवी बांसुरी -->
     <div class="panel" id="flutePanel">
       <div class="top-bar">
-        <span class="panel-title">🪈 बांसुरी (छिद्रों पर उंगली रखकर या फिसलाकर बजाओ)</span>
+        <span class="panel-title">🪈 कृष्ण / मूवी बांसुरी (उंगली दबाए रखो — सुर लगातार बजेगा)</span>
         <button type="button" class="wide-btn" onclick="toggleWideMode(this)">📺 चौड़ी स्क्रीन में बजाएँ</button>
       </div>
 
@@ -450,10 +448,10 @@
         <button type="button" class="act-btn play" id="playF" onclick="playRec('fStatus')" disabled>▶ धुन चलाएँ</button>
         <button type="button" class="act-btn" onclick="clearRec('fStatus')">🗑 साफ़</button>
       </div>
-      <div class="status" id="fStatus">बांसुरी के छेदों पर उंगली रखो या एक छेद से दूसरे पर फिसलाओ!</div>
+      <div class="status" id="fStatus">किसी भी सुर (सा, रे, ग, प...) पर उंगली दबाए रखो—जब तक दबाओगे, बांसुरी बजती रहेगी!</div>
     </div>
 
-    <!-- स्टेप 4: आवाज़ + धुन साथ जोड़ें -->
+    <!-- स्टेप 4: आवाज़ + धुन -->
     <div class="panel" id="voicePanel">
       <div class="top-bar">
         <span class="panel-title">🎙 अपनी बात/शायरी लिखो + धुन जोड़ो</span>
@@ -476,7 +474,10 @@
     var recNotes = [];
     var timers = [];
     var loopId = null;
-    var lastFluteFreq = null;
+
+    /* लगातार बजने वाली बांसुरी के लिए होल्ड इंजन */
+    var heldFlute = null;
+    var heldStartTime = 0;
 
     function ensureAudio() {
       if (!ctx) ctx = new AudioCtx();
@@ -484,6 +485,7 @@
     }
 
     function openStep(id, btn) {
+      stopHeldFlute();
       var bs = document.querySelectorAll(".step-btn");
       var ps = document.querySelectorAll(".panel");
       for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
@@ -522,70 +524,187 @@
       btn.classList.add("active");
     }
 
-    function playNote(freq, mode, save, glideFromFreq) {
-      if (save === undefined) save = true;
+    /* कृष्ण / मूवी स्टाइल बांसुरी: दबाए रखने पर लगातार बजती है */
+    function startHeldFlute(freq) {
       ensureAudio();
       var now = ctx.currentTime;
-      if (save && isRec) {
-        recNotes.push({ t: performance.now() - recStart, f: freq, m: mode });
+      heldStartTime = performance.now();
+      if (isRec) {
+        recNotes.push({ t: heldStartTime - recStart, f: freq, m: "flute", dur: 1.6 });
       }
+
+      if (heldFlute) {
+        heldFlute.osc.frequency.setTargetAtTime(freq, now, 0.045);
+        heldFlute.overtone.frequency.setTargetAtTime(freq * 2, now, 0.045);
+        heldFlute.freq = freq;
+        return;
+      }
+
       var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
+      var overtone = ctx.createOscillator();
+      var vib = ctx.createOscillator();
+      var vibGain = ctx.createGain();
+      var mainGain = ctx.createGain();
+      var overGain = ctx.createGain();
+      var delay = ctx.createDelay(1.0);
+      var feedback = ctx.createGain();
 
-      if (mode === "flute") {
-        osc.type = "sine";
-        if (glideFromFreq && glideFromFreq !== freq) {
-          osc.frequency.setValueAtTime(glideFromFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(freq, now + 0.14);
-        } else {
-          osc.frequency.setValueAtTime(freq, now);
-        }
-        gain.gain.setValueAtTime(0.01, now);
-        gain.gain.linearRampToValueAtTime(0.32, now + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
-      } else if (mode === "guitar") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
-      } else if (mode === "violin") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
-      } else if (mode === "harmonium") {
-        osc.type = "square";
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-      } else {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-      }
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      /* हल्का दूसरा हार्मोनिक ताकि बांसुरी में गहराई और मिठास आए */
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 2, now);
+      overGain.gain.setValueAtTime(0.055, now);
+
+      /* कृष्ण / मूवी बांसुरी जैसा हल्का कंपन (Vibrato) */
+      vib.type = "sine";
+      vib.frequency.setValueAtTime(5.2, now);
+      vibGain.gain.setValueAtTime(freq * 0.012, now);
+      vib.connect(vibGain);
+      vibGain.connect(osc.frequency);
+
+      /* हल्की स्टूडियो/घाटी जैसी गूंज */
+      delay.delayTime.setValueAtTime(0.24, now);
+      feedback.gain.setValueAtTime(0.26, now);
+
+      mainGain.gain.setValueAtTime(0.001, now);
+      mainGain.gain.linearRampToValueAtTime(0.32, now + 0.09);
+
+      osc.connect(mainGain);
+      overtone.connect(overGain);
+      overGain.connect(mainGain);
+
+      mainGain.connect(ctx.destination);
+      mainGain.connect(delay);
+      delay.connect(feedback);
+      feedback.connect(delay);
+      delay.connect(ctx.destination);
+
       osc.start(now);
-      osc.stop(now + 1.35);
+      overtone.start(now);
+      vib.start(now);
+
+      heldFlute = {
+        freq: freq,
+        osc: osc,
+        overtone: overtone,
+        vib: vib,
+        mainGain: mainGain,
+        delay: delay,
+        feedback: feedback
+      };
     }
 
-    function bindTouchPlay(selector, getMode, isFlute) {
+    function stopHeldFlute() {
+      if (!heldFlute || !ctx) return;
+      var h = heldFlute;
+      heldFlute = null;
+      var now = ctx.currentTime;
+      try {
+        h.mainGain.gain.cancelScheduledValues(now);
+        h.mainGain.gain.setValueAtTime(Math.max(0.001, h.mainGain.gain.value), now);
+        h.mainGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+        setTimeout(function() {
+          try {
+            h.osc.stop();
+            h.overtone.stop();
+            h.vib.stop();
+            h.osc.disconnect();
+            h.overtone.disconnect();
+            h.vib.disconnect();
+            h.mainGain.disconnect();
+            h.delay.disconnect();
+            h.feedback.disconnect();
+          } catch (e) {}
+        }, 320);
+      } catch (e) {}
+    }
+
+    function playNote(freq, mode, save, customDur) {
+      if (save === undefined) save = true;
+      if (mode === "flute") {
+        ensureAudio();
+        var now = ctx.currentTime;
+        var dur = customDur || 1.65;
+        if (save && isRec) {
+          recNotes.push({ t: performance.now() - recStart, f: freq, m: "flute", dur: dur });
+        }
+        var osc = ctx.createOscillator();
+        var over = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var overGain = ctx.createGain();
+        var delay = ctx.createDelay(1.0);
+        var fb = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        over.type = "triangle";
+        over.frequency.setValueAtTime(freq * 2, now);
+        overGain.gain.setValueAtTime(0.05, now);
+
+        delay.delayTime.setValueAtTime(0.24, now);
+        fb.gain.setValueAtTime(0.24, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.3, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(gain);
+        over.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(ctx.destination);
+        gain.connect(delay);
+        delay.connect(fb);
+        fb.connect(delay);
+        delay.connect(ctx.destination);
+
+        osc.start(now);
+        over.start(now);
+        osc.stop(now + dur + 0.4);
+        over.stop(now + dur + 0.4);
+        return;
+      }
+
+      ensureAudio();
+      var now2 = ctx.currentTime;
+      if (save && isRec) {
+        recNotes.push({ t: performance.now() - recStart, f: freq, m: mode, dur: 1.1 });
+      }
+      var osc2 = ctx.createOscillator();
+      var gain2 = ctx.createGain();
+      if (mode === "guitar") {
+        osc2.type = "sawtooth";
+        gain2.gain.setValueAtTime(0.24, now2);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 1.15);
+      } else if (mode === "violin") {
+        osc2.type = "sawtooth";
+        gain2.gain.setValueAtTime(0.18, now2);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 1.3);
+      } else if (mode === "harmonium") {
+        osc2.type = "square";
+        gain2.gain.setValueAtTime(0.11, now2);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 0.9);
+      } else {
+        osc2.type = "triangle";
+        gain2.gain.setValueAtTime(0.28, now2);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 1.1);
+      }
+      osc2.frequency.setValueAtTime(freq, now2);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now2);
+      osc2.stop(now2 + 1.35);
+    }
+
+    function bindInstantPlay(selector, getMode) {
       var els = document.querySelectorAll(selector);
       for (var i = 0; i < els.length; i++) {
         (function(el) {
           var trigger = function(e) {
             e.preventDefault();
-            var f = Number(el.getAttribute("data-f"));
             el.classList.add("pressed");
-            if (isFlute) {
-              playNote(f, "flute", true, lastFluteFreq);
-              lastFluteFreq = f;
-              setTimeout(function() { if (lastFluteFreq === f) lastFluteFreq = null; }, 550);
-            } else {
-              playNote(f, getMode(), true, null);
-            }
+            playNote(Number(el.getAttribute("data-f")), getMode(), true);
             setTimeout(function() { el.classList.remove("pressed"); }, 180);
           };
           el.addEventListener("touchstart", trigger, { passive: false });
@@ -593,9 +712,82 @@
         })(els[i]);
       }
     }
-    bindTouchPlay(".w-key, .b-key", function() { return curInst; }, false);
-    bindTouchPlay(".g-fret", function() { return "guitar"; }, false);
-    bindTouchPlay(".flute-hole", function() { return "flute"; }, true);
+    bindInstantPlay(".w-key, .b-key", function() { return curInst; });
+    bindInstantPlay(".g-fret", function() { return "guitar"; });
+
+    /* बांसुरी छेदों के लिए होल्ड + स्लाइड सपोर्ट */
+    (function setupFluteHold() {
+      var tube = document.getElementById("fluteTube");
+      var holes = document.querySelectorAll(".flute-hole");
+      var activeHoleEl = null;
+
+      function clearHoleHighlight() {
+        for (var i = 0; i < holes.length; i++) holes[i].classList.remove("pressed");
+      }
+
+      function pressHoleAtPoint(clientX, clientY) {
+        var target = document.elementFromPoint(clientX, clientY);
+        var hole = target && target.closest ? target.closest(".flute-hole") : null;
+        if (!hole) return;
+        var f = Number(hole.getAttribute("data-f"));
+        if (activeHoleEl !== hole) {
+          clearHoleHighlight();
+          hole.classList.add("pressed");
+          activeHoleEl = hole;
+        }
+        startHeldFlute(f);
+      }
+
+      function releaseHold() {
+        activeHoleEl = null;
+        clearHoleHighlight();
+        stopHeldFlute();
+      }
+
+      tube.addEventListener("touchstart", function(e) {
+        e.preventDefault();
+        var t = e.touches[0];
+        if (t) pressHoleAtPoint(t.clientX, t.clientY);
+      }, { passive: false });
+
+      tube.addEventListener("touchmove", function(e) {
+        e.preventDefault();
+        var t = e.touches[0];
+        if (t) pressHoleAtPoint(t.clientX, t.clientY);
+      }, { passive: false });
+
+      tube.addEventListener("touchend", function(e) {
+        e.preventDefault();
+        releaseHold();
+      }, { passive: false });
+
+      tube.addEventListener("touchcancel", function(e) {
+        e.preventDefault();
+        releaseHold();
+      }, { passive: false });
+
+      for (var i = 0; i < holes.length; i++) {
+        (function(h) {
+          h.addEventListener("mousedown", function(e) {
+            e.preventDefault();
+            clearHoleHighlight();
+            h.classList.add("pressed");
+            activeHoleEl = h;
+            startHeldFlute(Number(h.getAttribute("data-f")));
+          });
+          h.addEventListener("mouseenter", function(e) {
+            if (e.buttons === 1) {
+              clearHoleHighlight();
+              h.classList.add("pressed");
+              activeHoleEl = h;
+              startHeldFlute(Number(h.getAttribute("data-f")));
+            }
+          });
+        })(holes[i]);
+      }
+
+      window.addEventListener("mouseup", releaseHold);
+    })();
 
     function syncRecButtons() {
       var has = recNotes.length > 0;
@@ -612,9 +804,10 @@
         recNotes = [];
         recStart = performance.now();
         b.textContent = "⏹ रोकें";
-        st.textContent = "रिकॉर्डिंग चालू है... उंगलियों से बजाओ!";
+        st.textContent = "रिकॉर्डिंग चालू है... बांसुरी पर उंगली दबाए रखो या बजाओ!";
       } else {
         isRec = false;
+        stopHeldFlute();
         b.textContent = "⏺ धुन रिकॉर्ड";
         syncRecButtons();
         st.textContent = "रिकॉर्ड हो गया (" + recNotes.length + " सुर)।";
@@ -626,7 +819,7 @@
       document.getElementById(stId).textContent = "आपकी धुन चल रही है...";
       for (var i = 0; i < recNotes.length; i++) {
         (function(n) {
-          timers.push(setTimeout(function() { playNote(n.f, n.m, false, null); }, n.t));
+          timers.push(setTimeout(function() { playNote(n.f, n.m, false, n.dur || 1.5); }, n.t));
         })(recNotes[i]);
       }
     }
@@ -638,6 +831,7 @@
     }
 
     function stopAll() {
+      stopHeldFlute();
       for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
       timers = [];
       if (loopId) { clearInterval(loopId); loopId = null; }
@@ -653,11 +847,11 @@
       }
       stopAll();
       if (recNotes.length > 0) {
-        var maxT = 1000;
-        for (var i = 0; i < recNotes.length; i++) if (recNotes[i].t + 900 > maxT) maxT = recNotes[i].t + 900;
+        var maxT = 1200;
+        for (var i = 0; i < recNotes.length; i++) if (recNotes[i].t + 1200 > maxT) maxT = recNotes[i].t + 1200;
         var runTune = function() {
           for (var k = 0; k < recNotes.length; k++) {
-            (function(ev) { timers.push(setTimeout(function() { playNote(ev.f, ev.m, false, null); }, ev.t)); })(recNotes[k]);
+            (function(ev) { timers.push(setTimeout(function() { playNote(ev.f, ev.m, false, ev.dur || 1.5); }, ev.t)); })(recNotes[k]);
           }
         };
         runTune();
@@ -665,11 +859,11 @@
       } else {
         var defSeq = [293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
         var idx = 0;
-        playNote(defSeq[0], "flute", false, null);
+        playNote(defSeq[0], "flute", false, 1.5);
         loopId = setInterval(function() {
           idx = (idx + 1) % defSeq.length;
-          playNote(defSeq[idx], "flute", false, null);
-        }, 700);
+          playNote(defSeq[idx], "flute", false, 1.5);
+        }, 850);
       }
 
       var u = new SpeechSynthesisUtterance(txt);
