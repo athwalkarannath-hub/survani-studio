@@ -49,6 +49,10 @@
       flex-direction: column;
       justify-content: space-around;
     }
+    body.wide-mode .flute-tube {
+      height: 56vh;
+      align-items: center;
+    }
 
     .app {
       max-width: 960px;
@@ -70,7 +74,7 @@
       margin-bottom: 14px;
     }
     .step-btn {
-      padding: 14px;
+      padding: 13px 14px;
       border-radius: 12px;
       border: 2px solid #2c3549;
       background: #1d2332;
@@ -128,7 +132,7 @@
     }
     .inst-btn.active { background: #2563eb; border-color: #93c5fd; }
 
-    /* असली चौड़ा पियानो (सफ़ेद और काली कीज़ के साथ) */
+    /* असली चौड़ा पियानो */
     .piano-board {
       position: relative;
       width: 100%;
@@ -185,7 +189,7 @@
       transform: translateY(2px);
     }
 
-    /* असली चौड़ा गिटार (6 लंबे तार + फ्रेट्स) */
+    /* असली चौड़ा गिटार */
     .guitar-neck {
       background: linear-gradient(180deg, #43200f 0%, #241006 100%);
       border: 2px solid #854d27;
@@ -238,6 +242,42 @@
       box-shadow: 0 0 14px #fbbf24;
     }
 
+    /* उंगलियों से बजाने वाली बांसुरी */
+    .flute-tube {
+      background: linear-gradient(90deg, #5c3a16 0%, #8a5a24 25%, #a16b2b 50%, #784c1c 75%, #4a2e10 100%);
+      border: 2px solid #d99b4e;
+      border-radius: 26px;
+      padding: 18px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      box-shadow: inset 0 4px 12px rgba(255,220,150,0.22), 0 8px 24px rgba(0,0,0,0.55);
+    }
+    .flute-hole {
+      min-width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #1f2937, #05070a 75%);
+      border: 3px solid #fde68a;
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 1;
+      box-shadow: inset 0 3px 8px #000;
+    }
+    .flute-hole.pressed, .flute-hole:active {
+      background: radial-gradient(circle, #fef08a, #f59e0b);
+      color: #111;
+      transform: scale(0.94);
+      box-shadow: 0 0 18px #fbbf24;
+    }
+
     .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
     .act-btn {
       border: none;
@@ -277,7 +317,8 @@
     <div class="step-nav">
       <button type="button" class="step-btn active" onclick="openStep('pianoPanel', this)">1. 🎹 असली चौड़ा पियानो बजाएँ</button>
       <button type="button" class="step-btn" onclick="openStep('guitarPanel', this)">2. 🎸 असली तारों वाला गिटार बजाएँ</button>
-      <button type="button" class="step-btn" onclick="openStep('voicePanel', this)">3. 🎙 आवाज़ + धुन साथ जोड़ें</button>
+      <button type="button" class="step-btn" onclick="openStep('flutePanel', this)">3. 🪈 उंगलियों से बांसुरी बजाएँ</button>
+      <button type="button" class="step-btn" onclick="openStep('voicePanel', this)">4. 🎙 आवाज़ + धुन साथ जोड़ें</button>
     </div>
 
     <!-- स्टेप 1: असली पियानो -->
@@ -295,7 +336,6 @@
       </div>
 
       <div class="piano-board" id="pianoBoard">
-        <!-- 10 सफ़ेद कीज़ -->
         <div class="w-key" data-f="261.63">सा</div>
         <div class="w-key" data-f="293.66">रे</div>
         <div class="w-key" data-f="329.63">ग</div>
@@ -307,7 +347,6 @@
         <div class="w-key" data-f="587.33">रें</div>
         <div class="w-key" data-f="659.25">गं</div>
 
-        <!-- काली कीज़ (कोमल/तीव्र सुर) -->
         <div class="b-key" style="left:6.8%;" data-f="277.18">रे♭</div>
         <div class="b-key" style="left:16.8%;" data-f="311.13">ग♭</div>
         <div class="b-key" style="left:36.8%;" data-f="369.99">म#</div>
@@ -385,20 +424,46 @@
         <button type="button" class="act-btn play" id="playG" onclick="playRec('gStatus')" disabled>▶ धुन चलाएँ</button>
         <button type="button" class="act-btn" onclick="clearRec('gStatus')">🗑 साफ़</button>
       </div>
-      <div class="status" id="gStatus">तारों पर उंगली रखकर या ऊपर-नीचे फिसलाकर गिटार बजाओ।</div>
+      <div class="status" id="gStatus">तारों पर उंगली रखकर या फिसलाकर गिटार बजाओ।</div>
     </div>
 
-    <!-- स्टेप 3: आवाज़ + धुन साथ जोड़ें -->
+    <!-- स्टेप 3: बांसुरी -->
+    <div class="panel" id="flutePanel">
+      <div class="top-bar">
+        <span class="panel-title">🪈 बांसुरी (छिद्रों पर उंगली रखकर या फिसलाकर बजाओ)</span>
+        <button type="button" class="wide-btn" onclick="toggleWideMode(this)">📺 चौड़ी स्क्रीन में बजाएँ</button>
+      </div>
+
+      <div class="flute-tube" id="fluteTube">
+        <div class="flute-hole" data-f="293.66">सा</div>
+        <div class="flute-hole" data-f="329.63">रे</div>
+        <div class="flute-hole" data-f="369.99">ग</div>
+        <div class="flute-hole" data-f="392.00">म</div>
+        <div class="flute-hole" data-f="440.00">प</div>
+        <div class="flute-hole" data-f="493.88">ध</div>
+        <div class="flute-hole" data-f="554.37">नि</div>
+        <div class="flute-hole" data-f="587.33">सां</div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="act-btn rec" id="recF" onclick="toggleRec('fStatus','recF')">⏺ धुन रिकॉर्ड</button>
+        <button type="button" class="act-btn play" id="playF" onclick="playRec('fStatus')" disabled>▶ धुन चलाएँ</button>
+        <button type="button" class="act-btn" onclick="clearRec('fStatus')">🗑 साफ़</button>
+      </div>
+      <div class="status" id="fStatus">बांसुरी के छेदों पर उंगली रखो या एक छेद से दूसरे पर फिसलाओ!</div>
+    </div>
+
+    <!-- स्टेप 4: आवाज़ + धुन साथ जोड़ें -->
     <div class="panel" id="voicePanel">
       <div class="top-bar">
-        <span class="panel-title">🎙 अपनी बात/शायरी लिखो या बोलो + धुन जोड़ो</span>
+        <span class="panel-title">🎙 अपनी बात/शायरी लिखो + धुन जोड़ो</span>
       </div>
       <textarea id="storyBox" rows="3" placeholder="यहाँ अपनी लाइन लिखो..."></textarea>
       <div class="controls">
         <button type="button" class="act-btn combo" onclick="runStoryWithTune()">🎶 रिकॉर्ड धुन + आवाज़ साथ चलाओ</button>
         <button type="button" class="act-btn" onclick="stopAll()">⏹ सब रोको</button>
       </div>
-      <div class="status" id="vStatus">पहले पियानो या गिटार में धुन रिकॉर्ड करो, फिर यहाँ आवाज़ के साथ चलाओ।</div>
+      <div class="status" id="vStatus">पहले पियानो, गिटार या बांसुरी में धुन रिकॉर्ड करो, फिर यहाँ आवाज़ के साथ चलाओ।</div>
     </div>
   </div>
 
@@ -411,6 +476,7 @@
     var recNotes = [];
     var timers = [];
     var loopId = null;
+    var lastFluteFreq = null;
 
     function ensureAudio() {
       if (!ctx) ctx = new AudioCtx();
@@ -456,7 +522,7 @@
       btn.classList.add("active");
     }
 
-    function playNote(freq, mode, save) {
+    function playNote(freq, mode, save, glideFromFreq) {
       if (save === undefined) save = true;
       ensureAudio();
       var now = ctx.currentTime;
@@ -465,43 +531,61 @@
       }
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
-      if (mode === "guitar") {
+
+      if (mode === "flute") {
+        osc.type = "sine";
+        if (glideFromFreq && glideFromFreq !== freq) {
+          osc.frequency.setValueAtTime(glideFromFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq, now + 0.14);
+        } else {
+          osc.frequency.setValueAtTime(freq, now);
+        }
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+      } else if (mode === "guitar") {
         osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.24, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
       } else if (mode === "violin") {
         osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
-      } else if (mode === "flute") {
-        osc.type = "sine";
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
       } else if (mode === "harmonium") {
         osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.11, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
       } else {
         osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
       }
-      osc.frequency.setValueAtTime(freq, now);
+
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 1.35);
     }
 
-    /* उंगली रखते ही और फिसलाते ही तुरंत बजने वाला टच सिस्टम */
-    function bindTouchPlay(selector, getMode) {
+    function bindTouchPlay(selector, getMode, isFlute) {
       var els = document.querySelectorAll(selector);
       for (var i = 0; i < els.length; i++) {
         (function(el) {
           var trigger = function(e) {
             e.preventDefault();
+            var f = Number(el.getAttribute("data-f"));
             el.classList.add("pressed");
-            playNote(Number(el.getAttribute("data-f")), getMode(), true);
+            if (isFlute) {
+              playNote(f, "flute", true, lastFluteFreq);
+              lastFluteFreq = f;
+              setTimeout(function() { if (lastFluteFreq === f) lastFluteFreq = null; }, 550);
+            } else {
+              playNote(f, getMode(), true, null);
+            }
             setTimeout(function() { el.classList.remove("pressed"); }, 180);
           };
           el.addEventListener("touchstart", trigger, { passive: false });
@@ -509,13 +593,15 @@
         })(els[i]);
       }
     }
-    bindTouchPlay(".w-key, .b-key", function() { return curInst; });
-    bindTouchPlay(".g-fret", function() { return "guitar"; });
+    bindTouchPlay(".w-key, .b-key", function() { return curInst; }, false);
+    bindTouchPlay(".g-fret", function() { return "guitar"; }, false);
+    bindTouchPlay(".flute-hole", function() { return "flute"; }, true);
 
     function syncRecButtons() {
       var has = recNotes.length > 0;
       document.getElementById("playP").disabled = !has;
       document.getElementById("playG").disabled = !has;
+      document.getElementById("playF").disabled = !has;
     }
 
     function toggleRec(stId, btnId) {
@@ -540,7 +626,7 @@
       document.getElementById(stId).textContent = "आपकी धुन चल रही है...";
       for (var i = 0; i < recNotes.length; i++) {
         (function(n) {
-          timers.push(setTimeout(function() { playNote(n.f, n.m, false); }, n.t));
+          timers.push(setTimeout(function() { playNote(n.f, n.m, false, null); }, n.t));
         })(recNotes[i]);
       }
     }
@@ -571,18 +657,18 @@
         for (var i = 0; i < recNotes.length; i++) if (recNotes[i].t + 900 > maxT) maxT = recNotes[i].t + 900;
         var runTune = function() {
           for (var k = 0; k < recNotes.length; k++) {
-            (function(ev) { timers.push(setTimeout(function() { playNote(ev.f, ev.m, false); }, ev.t)); })(recNotes[k]);
+            (function(ev) { timers.push(setTimeout(function() { playNote(ev.f, ev.m, false, null); }, ev.t)); })(recNotes[k]);
           }
         };
         runTune();
         loopId = setInterval(runTune, maxT);
       } else {
-        var defSeq = [293.66, 349.23, 440.00, 392.00, 293.66, 329.63, 349.23, 293.66];
+        var defSeq = [293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
         var idx = 0;
-        playNote(defSeq[0], "piano", false);
+        playNote(defSeq[0], "flute", false, null);
         loopId = setInterval(function() {
           idx = (idx + 1) % defSeq.length;
-          playNote(defSeq[idx], "piano", false);
+          playNote(defSeq[idx], "flute", false, null);
         }, 700);
       }
 
