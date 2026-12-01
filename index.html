@@ -3,875 +3,483 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SurVani Studio</title>
+  <title>3D Pahadi Adventure</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
-    body {
-      margin: 0;
-      background: #0b0e14;
-      color: #f3f4f6;
-      padding: 10px;
-      min-height: 100vh;
-    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; font-family: system-ui, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1120; }
+    #gameCanvas { display: block; width: 100vw; height: 100vh; }
 
-    body.wide-mode {
-      padding: 4px;
-      overflow: hidden;
-    }
-    body.wide-mode .header,
-    body.wide-mode .step-nav {
-      display: none;
-    }
-    body.wide-mode .app {
-      max-width: 100%;
-      width: 100vw;
-      height: 100vh;
-      border-radius: 0;
-      padding: 8px;
+    /* ऊपर स्कोर और ऊँचाई बार */
+    .hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
-      flex-direction: column;
       justify-content: space-between;
-    }
-    body.wide-mode .panel.active {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 8px;
-    }
-    body.wide-mode .piano-board {
-      height: 76vh;
-    }
-    body.wide-mode .guitar-neck {
-      height: 72vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-    }
-    body.wide-mode .flute-tube {
-      height: 58vh;
       align-items: center;
-    }
-
-    .app {
-      max-width: 960px;
-      margin: 0 auto;
-      background: #151923;
-      border: 1px solid #262e40;
-      border-radius: 18px;
-      padding: 14px;
-    }
-    .header { text-align: center; margin-bottom: 12px; }
-    h1 { margin: 0 0 4px; font-size: 22px; color: #fbbf24; }
-    .sub { margin: 0; font-size: 13px; color: #9ca3af; }
-
-    .step-nav {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .step-btn {
-      padding: 13px 14px;
-      border-radius: 12px;
-      border: 2px solid #2c3549;
-      background: #1d2332;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: left;
-    }
-    .step-btn.active {
-      background: #e11d48;
-      border-color: #fda4af;
-    }
-
-    .panel {
-      display: none;
-      background: #1b202d;
-      border: 1px solid #2b3347;
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .panel.active { display: block; }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .panel-title { font-size: 15px; font-weight: 800; color: #fde68a; }
-
-    .wide-btn {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #111;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .inst-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .inst-btn {
-      padding: 8px 11px;
-      border-radius: 9px;
-      border: 1px solid #39425c;
-      background: #252c3e;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .inst-btn.active { background: #2563eb; border-color: #93c5fd; }
-
-    /* पियानो */
-    .piano-board {
-      position: relative;
-      width: 100%;
-      height: 240px;
-      display: flex;
-      background: #090c10;
-      border-radius: 12px;
-      padding: 4px;
-      gap: 3px;
-      overflow: hidden;
-    }
-    .w-key {
-      flex: 1;
-      height: 100%;
-      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
-      border: 1px solid #64748b;
-      border-radius: 0 0 10px 10px;
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 13px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #475569;
-    }
-    .w-key.pressed {
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-      transform: translateY(2px);
-    }
-
-    .b-key {
-      position: absolute;
-      top: 4px;
-      width: 6.5%;
-      height: 58%;
-      background: linear-gradient(180deg, #334155 0%, #090d16 100%);
-      border: 1px solid #000;
-      border-radius: 0 0 8px 8px;
-      color: #f8fafc;
-      font-size: 10px;
-      font-weight: 700;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 8px;
-      z-index: 5;
-      cursor: pointer;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.7);
-    }
-    .b-key.pressed {
-      background: #e11d48;
-      transform: translateY(2px);
-    }
-
-    /* गिटार */
-    .guitar-neck {
-      background: linear-gradient(180deg, #43200f 0%, #241006 100%);
-      border: 2px solid #854d27;
-      border-radius: 14px;
-      padding: 10px 8px;
-    }
-    .g-string {
-      display: grid;
-      grid-template-columns: 54px repeat(6, 1fr);
-      gap: 5px;
-      align-items: center;
-      margin-bottom: 7px;
-      position: relative;
-    }
-    .g-string::before {
-      content: "";
-      position: absolute;
-      left: 56px;
-      right: 4px;
-      top: 50%;
-      height: 2px;
-      background: linear-gradient(90deg, #fbbf24, #d97706);
-      opacity: 0.55;
+      z-index: 20;
       pointer-events: none;
     }
-    .g-name {
-      font-size: 11px;
-      font-weight: 800;
-      color: #fcd34d;
-      background: rgba(0,0,0,0.45);
-      padding: 7px 3px;
-      border-radius: 7px;
-      text-align: center;
-    }
-    .g-fret {
-      position: relative;
-      z-index: 2;
-      padding: 12px 2px;
-      border-radius: 8px;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      background: rgba(30, 14, 7, 0.78);
+    .badge {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: #fef3c7;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .g-fret.pressed {
-      background: #f59e0b;
-      color: #111;
-      box-shadow: 0 0 14px #fbbf24;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
     }
 
-    /* कृष्ण / मूवी स्टाइल बांसुरी (दबाए रखने पर लगातार बजने वाली) */
-    .flute-tube {
-      background: linear-gradient(90deg, #4a2e10 0%, #8a5a24 22%, #b67a32 50%, #7d4f1d 78%, #3f260c 100%);
-      border: 2px solid #eab308;
-      border-radius: 28px;
-      padding: 20px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      box-shadow: inset 0 5px 14px rgba(254, 240, 138, 0.25), 0 10px 26px rgba(0, 0, 0, 0.65);
-    }
-    .flute-hole {
-      min-width: 58px;
-      height: 58px;
+    /* बाएँ हाथ का जॉयस्टिक */
+    #joyZone {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      width: 120px;
+      height: 120px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #1e293b, #05070a 78%);
-      border: 3px solid #fde047;
-      color: #fef9c3;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      z-index: 25;
+      touch-action: none;
+    }
+    #joyKnob {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      left: 34px;
+      top: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fbbf24, #d97706);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+
+    /* दाएँ हाथ के बटन (कूदना और तेज़ दौड़ना) */
+    .right-controls {
+      position: fixed;
+      bottom: 26px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 25;
+    }
+    .ctrl-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
       font-size: 13px;
       font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    #jumpBtn { background: rgba(225, 29, 72, 0.85); }
+    #sprintBtn { background: rgba(37, 99, 235, 0.85); width: 62px; height: 62px; align-self: flex-end; }
+
+    /* शुरुआत की स्क्रीन */
+    #startScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85), rgba(5, 8, 17, 0.96));
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      flex: 1;
-      box-shadow: inset 0 3px 8px #000;
-      transition: transform 0.08s ease, box-shadow 0.12s ease;
+      text-align: center;
+      padding: 20px;
+      z-index: 50;
+      color: #fff;
     }
-    .flute-hole.pressed {
-      background: radial-gradient(circle, #fef9c3 0%, #f59e0b 75%);
-      color: #111;
-      transform: scale(0.92);
-      box-shadow: 0 0 22px #fbbf24, 0 0 36px rgba(245, 158, 11, 0.65);
-    }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .act-btn {
+    #startScreen h1 { color: #fbbf24; font-size: 26px; margin: 0 0 8px; }
+    #startScreen p { color: #cbd5e1; font-size: 14px; max-width: 340px; margin: 0 0 20px; line-height: 1.5; }
+    #playStartBtn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
       border: none;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
-      background: #334155;
+      border-radius: 14px;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 900;
       cursor: pointer;
+      box-shadow: 0 8px 25px rgba(234, 88, 12, 0.45);
     }
-    .rec { background: #dc2626; }
-    .play { background: #16a34a; }
-    .combo { background: #7c3aed; }
-    textarea {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid #374151;
-      background: #10141e;
-      color: #fff;
-      padding: 10px;
-      font-size: 14px;
-      margin-bottom: 8px;
-      user-select: text;
-    }
-    .status { margin-top: 8px; font-size: 12px; color: #93c5fd; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <h1>SurVani Studio</h1>
-      <p class="sub">स्टेप-बाय-स्टेप चुनो — चौड़ी स्क्रीन करके उंगलियों से बजाओ</p>
-    </div>
-
-    <div class="step-nav">
-      <button type="button" class="step-btn active" onclick="openStep('pianoPanel', this)">1. 🎹 असली चौड़ा पियानो बजाएँ</button>
-      <button type="button" class="step-btn" onclick="openStep('guitarPanel', this)">2. 🎸 असली तारों वाला गिटार बजाएँ</button>
-      <button type="button" class="step-btn" onclick="openStep('flutePanel', this)">3. 🪈 कृष्ण / मूवी बांसुरी (दबाए रखो, बजती रहे)</button>
-      <button type="button" class="step-btn" onclick="openStep('voicePanel', this)">4. 🎙 आवाज़ + धुन साथ जोड़ें</button>
-    </div>
-
-    <!-- स्टेप 1: पियानो -->
-    <div class="panel active" id="pianoPanel">
-      <div class="top-bar">
-        <span class="panel-title">🎹 पियानो (उंगली रखकर या फिसलाकर बजाओ)</span>
-        <button type="button" class="wide-btn" onclick="toggleWideMode(this)">📺 चौड़ी स्क्रीन में बजाएँ</button>
-      </div>
-
-      <div class="inst-bar">
-        <button type="button" class="inst-btn active" onclick="setInst('piano',this)">🎹 पियानो</button>
-        <button type="button" class="inst-btn" onclick="setInst('violin',this)">🎻 वायलिन</button>
-        <button type="button" class="inst-btn" onclick="setInst('flute',this)">🪈 बांसुरी</button>
-        <button type="button" class="inst-btn" onclick="setInst('harmonium',this)">🪗 हारमोनियम</button>
-      </div>
-
-      <div class="piano-board" id="pianoBoard">
-        <div class="w-key" data-f="261.63">सा</div>
-        <div class="w-key" data-f="293.66">रे</div>
-        <div class="w-key" data-f="329.63">ग</div>
-        <div class="w-key" data-f="349.23">म</div>
-        <div class="w-key" data-f="392.00">प</div>
-        <div class="w-key" data-f="440.00">ध</div>
-        <div class="w-key" data-f="493.88">नि</div>
-        <div class="w-key" data-f="523.25">सां</div>
-        <div class="w-key" data-f="587.33">रें</div>
-        <div class="w-key" data-f="659.25">गं</div>
-
-        <div class="b-key" style="left:6.8%;" data-f="277.18">रे♭</div>
-        <div class="b-key" style="left:16.8%;" data-f="311.13">ग♭</div>
-        <div class="b-key" style="left:36.8%;" data-f="369.99">म#</div>
-        <div class="b-key" style="left:46.8%;" data-f="415.30">ध♭</div>
-        <div class="b-key" style="left:56.8%;" data-f="466.16">नि♭</div>
-        <div class="b-key" style="left:76.8%;" data-f="554.37">रें♭</div>
-        <div class="b-key" style="left:86.8%;" data-f="622.25">गं♭</div>
-      </div>
-
-      <div class="controls">
-        <button type="button" class="act-btn rec" id="recP" onclick="toggleRec('pStatus','recP')">⏺ धुन रिकॉर्ड</button>
-        <button type="button" class="act-btn play" id="playP" onclick="playRec('pStatus')" disabled>▶ धुन चलाएँ</button>
-        <button type="button" class="act-btn" onclick="clearRec('pStatus')">🗑 साफ़</button>
-      </div>
-      <div class="status" id="pStatus">चौड़ी स्क्रीन दबाओ — फ़ोन आड़ा होकर पूरा पियानो बन जाएगा!</div>
-    </div>
-
-    <!-- स्टेप 2: गिटार -->
-    <div class="panel" id="guitarPanel">
-      <div class="top-bar">
-        <span class="panel-title">🎸 गिटार (तारों पर उंगली रखकर बजाओ)</span>
-        <button type="button" class="wide-btn" onclick="toggleWideMode(this)">📺 चौड़ी स्क्रीन में बजाएँ</button>
-      </div>
-
-      <div class="guitar-neck" id="guitarNeck">
-        <div class="g-string">
-          <div class="g-name">1st E</div>
-          <div class="g-fret" data-f="329.63">Open</div>
-          <div class="g-fret" data-f="349.23">1</div>
-          <div class="g-fret" data-f="369.99">2</div>
-          <div class="g-fret" data-f="392.00">3</div>
-          <div class="g-fret" data-f="415.30">4</div>
-          <div class="g-fret" data-f="440.00">5</div>
-        </div>
-        <div class="g-string">
-          <div class="g-name">2nd B</div>
-          <div class="g-fret" data-f="246.94">Open</div>
-          <div class="g-fret" data-f="261.63">1</div>
-          <div class="g-fret" data-f="277.18">2</div>
-          <div class="g-fret" data-f="293.66">3</div>
-          <div class="g-fret" data-f="311.13">4</div>
-          <div class="g-fret" data-f="329.63">5</div>
-        </div>
-        <div class="g-string">
-          <div class="g-name">3rd G</div>
-          <div class="g-fret" data-f="196.00">Open</div>
-          <div class="g-fret" data-f="207.65">1</div>
-          <div class="g-fret" data-f="220.00">2</div>
-          <div class="g-fret" data-f="233.08">3</div>
-          <div class="g-fret" data-f="246.94">4</div>
-          <div class="g-fret" data-f="261.63">5</div>
-        </div>
-        <div class="g-string">
-          <div class="g-name">4th D</div>
-          <div class="g-fret" data-f="146.83">Open</div>
-          <div class="g-fret" data-f="155.56">1</div>
-          <div class="g-fret" data-f="164.81">2</div>
-          <div class="g-fret" data-f="174.61">3</div>
-          <div class="g-fret" data-f="185.00">4</div>
-          <div class="g-fret" data-f="196.00">5</div>
-        </div>
-        <div class="g-string">
-          <div class="g-name">5th A</div>
-          <div class="g-fret" data-f="110.00">Open</div>
-          <div class="g-fret" data-f="116.54">1</div>
-          <div class="g-fret" data-f="123.47">2</div>
-          <div class="g-fret" data-f="130.81">3</div>
-          <div class="g-fret" data-f="138.59">4</div>
-          <div class="g-fret" data-f="146.83">5</div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button type="button" class="act-btn rec" id="recG" onclick="toggleRec('gStatus','recG')">⏺ धुन रिकॉर्ड</button>
-        <button type="button" class="act-btn play" id="playG" onclick="playRec('gStatus')" disabled>▶ धुन चलाएँ</button>
-        <button type="button" class="act-btn" onclick="clearRec('gStatus')">🗑 साफ़</button>
-      </div>
-      <div class="status" id="gStatus">तारों पर उंगली रखकर या फिसलाकर गिटार बजाओ।</div>
-    </div>
-
-    <!-- स्टेप 3: कृष्ण / मूवी बांसुरी -->
-    <div class="panel" id="flutePanel">
-      <div class="top-bar">
-        <span class="panel-title">🪈 कृष्ण / मूवी बांसुरी (उंगली दबाए रखो — सुर लगातार बजेगा)</span>
-        <button type="button" class="wide-btn" onclick="toggleWideMode(this)">📺 चौड़ी स्क्रीन में बजाएँ</button>
-      </div>
-
-      <div class="flute-tube" id="fluteTube">
-        <div class="flute-hole" data-f="293.66">सा</div>
-        <div class="flute-hole" data-f="329.63">रे</div>
-        <div class="flute-hole" data-f="369.99">ग</div>
-        <div class="flute-hole" data-f="392.00">म</div>
-        <div class="flute-hole" data-f="440.00">प</div>
-        <div class="flute-hole" data-f="493.88">ध</div>
-        <div class="flute-hole" data-f="554.37">नि</div>
-        <div class="flute-hole" data-f="587.33">सां</div>
-      </div>
-
-      <div class="controls">
-        <button type="button" class="act-btn rec" id="recF" onclick="toggleRec('fStatus','recF')">⏺ धुन रिकॉर्ड</button>
-        <button type="button" class="act-btn play" id="playF" onclick="playRec('fStatus')" disabled>▶ धुन चलाएँ</button>
-        <button type="button" class="act-btn" onclick="clearRec('fStatus')">🗑 साफ़</button>
-      </div>
-      <div class="status" id="fStatus">किसी भी सुर (सा, रे, ग, प...) पर उंगली दबाए रखो—जब तक दबाओगे, बांसुरी बजती रहेगी!</div>
-    </div>
-
-    <!-- स्टेप 4: आवाज़ + धुन -->
-    <div class="panel" id="voicePanel">
-      <div class="top-bar">
-        <span class="panel-title">🎙 अपनी बात/शायरी लिखो + धुन जोड़ो</span>
-      </div>
-      <textarea id="storyBox" rows="3" placeholder="यहाँ अपनी लाइन लिखो..."></textarea>
-      <div class="controls">
-        <button type="button" class="act-btn combo" onclick="runStoryWithTune()">🎶 रिकॉर्ड धुन + आवाज़ साथ चलाओ</button>
-        <button type="button" class="act-btn" onclick="stopAll()">⏹ सब रोको</button>
-      </div>
-      <div class="status" id="vStatus">पहले पियानो, गिटार या बांसुरी में धुन रिकॉर्ड करो, फिर यहाँ आवाज़ के साथ चलाओ।</div>
-    </div>
+  <div id="startScreen">
+    <h1>🏔 3D पहाड़ी एडवेंचर</h1>
+    <p>बाएँ जॉयस्टिक से चलो, दाएँ स्क्रीन फिसलाकर कैमरा घुमाओ, और पहाड़ियों पर चढ़कर चमकते स्टार इकट्ठा करो!</p>
+    <button type="button" id="playStartBtn" onclick="startGame()">▶ खेल शुरू करें</button>
   </div>
 
+  <div class="hud">
+    <div class="badge">⭐ स्टार: <span id="starCount">0</span> / 8</div>
+    <div class="badge">⛰ ऊँचाई: <span id="altVal">0</span>m</div>
+  </div>
+
+  <div id="joyZone"><div id="joyKnob"></div></div>
+
+  <div class="right-controls">
+    <button type="button" class="ctrl-btn" id="sprintBtn">⚡ तेज़</button>
+    <button type="button" class="ctrl-btn" id="jumpBtn">⬆ कूदो</button>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-    var ctx = null;
-    var curInst = "piano";
-    var isRec = false;
-    var recStart = 0;
-    var recNotes = [];
-    var timers = [];
-    var loopId = null;
+    var scene, camera, renderer, player, leftArm, rightArm, leftLeg, rightLeg;
+    var stars = [];
+    var collected = 0;
+    var camYaw = 0;
+    var camPitch = 0.32;
+    var joyX = 0, joyY = 0;
+    var velY = 0;
+    var isGrounded = true;
+    var isSprinting = false;
+    var walkCycle = 0;
+    var gameStarted = false;
 
-    /* लगातार बजने वाली बांसुरी के लिए होल्ड इंजन */
-    var heldFlute = null;
-    var heldStartTime = 0;
-
-    function ensureAudio() {
-      if (!ctx) ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-    }
-
-    function openStep(id, btn) {
-      stopHeldFlute();
-      var bs = document.querySelectorAll(".step-btn");
-      var ps = document.querySelectorAll(".panel");
-      for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
-      for (var j = 0; j < ps.length; j++) ps[j].classList.remove("active");
-      btn.classList.add("active");
-      document.getElementById(id).classList.add("active");
-    }
-
-    function toggleWideMode(btn) {
-      var isWide = document.body.classList.toggle("wide-mode");
-      var allWideBtns = document.querySelectorAll(".wide-btn");
-      for (var i = 0; i < allWideBtns.length; i++) {
-        allWideBtns[i].textContent = isWide ? "🔙 सामान्य स्क्रीन" : "📺 चौड़ी स्क्रीन में बजाएँ";
+    /* पहाड़ियों की ऊँचाई निकालने का गणितीय फ़ंक्शन */
+    function getTerrainHeight(x, z) {
+      var h = Math.sin(x * 0.045) * Math.cos(z * 0.045) * 9.5;
+      h += Math.sin(x * 0.11 + z * 0.09) * 3.2;
+      /* बीच में एक बड़ी मुख्य पहाड़ी चोटी */
+      var distPeak = Math.sqrt((x - 28) * (x - 28) + (z + 32) * (z + 32));
+      if (distPeak < 34) {
+        h += (1 - distPeak / 34) * 18;
       }
-      if (isWide) {
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(function(){});
+      var distPeak2 = Math.sqrt((x + 35) * (x + 35) + (z - 25) * (z - 25));
+      if (distPeak2 < 28) {
+        h += (1 - distPeak2 / 28) * 14;
+      }
+      return h;
+    }
+
+    function init3D() {
+      var canvas = document.getElementById("gameCanvas");
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x7dd3fc);
+      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 400);
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      /* रोशनी (सूरज और आसमान) */
+      var hemi = new THREE.HemisphereLight(0xffffff, 0x1e3a2f, 0.85);
+      scene.add(hemi);
+
+      var sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
+      sun.position.set(45, 80, 35);
+      scene.add(sun);
+
+      /* 3D पहाड़ी ज़मीन बनाना */
+      var geo = new THREE.PlaneGeometry(240, 240, 96, 96);
+      geo.rotateX(-Math.PI / 2);
+      var pos = geo.attributes.position;
+      var colors = [];
+      for (var i = 0; i < pos.count; i++) {
+        var vx = pos.getX(i);
+        var vz = pos.getZ(i);
+        var vy = getTerrainHeight(vx, vz);
+        pos.setY(i, vy);
+
+        /* ऊँचाई के हिसाब से घास और चट्टान का रंग */
+        if (vy > 13) {
+          colors.push(0.55, 0.52, 0.48); // पहाड़ की चट्टान
+        } else if (vy > 5) {
+          colors.push(0.22, 0.58, 0.28); // ऊँची घास
+        } else {
+          colors.push(0.14, 0.45, 0.22); // मैदान
         }
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock("landscape").catch(function(){});
+      }
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+
+      var groundMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+      var ground = new THREE.Mesh(geo, groundMat);
+      scene.add(ground);
+
+      /* जंगल के पेड़ लगाना */
+      var trunkMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21 });
+      var leafMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
+      for (var t = 0; t < 55; t++) {
+        var tx = (Math.random() - 0.5) * 180;
+        var tz = (Math.random() - 0.5) * 180;
+        if (Math.abs(tx) < 8 && Math.abs(tz) < 8) continue;
+        var ty = getTerrainHeight(tx, tz);
+        if (ty > 15) continue;
+
+        var tree = new THREE.Group();
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 2.4, 6), trunkMat);
+        trunk.position.y = 1.2;
+        var crown = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.2, 7), leafMat);
+        crown.position.y = 3.8;
+        tree.add(trunk);
+        tree.add(crown);
+        tree.position.set(tx, ty, tz);
+        scene.add(tree);
+      }
+
+      /* 3D इंसान जैसा खिलाड़ी बनाना */
+      player = new THREE.Group();
+      var shirtMat = new THREE.MeshLambertMaterial({ color: 0xe11d48 });
+      var pantMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      var skinMat = new THREE.MeshLambertMaterial({ color: 0xfdba74 });
+
+      var torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.15, 0.48), shirtMat);
+      torso.position.y = 1.45;
+      player.add(torso);
+
+      var head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), skinMat);
+      head.position.y = 2.42;
+      player.add(head);
+
+      leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.28), skinMat);
+      leftArm.position.set(-0.64, 1.45, 0);
+      player.add(leftArm);
+
+      rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.28), skinMat);
+      rightArm.position.set(0.64, 1.45, 0);
+      player.add(rightArm);
+
+      leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.95, 0.34), pantMat);
+      leftLeg.position.set(-0.24, 0.48, 0);
+      player.add(leftLeg);
+
+      rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.95, 0.34), pantMat);
+      rightLeg.position.set(0.24, 0.48, 0);
+      player.add(rightLeg);
+
+      player.position.set(0, getTerrainHeight(0, 0), 0);
+      scene.add(player);
+
+      /* पहाड़ियों पर 8 चमकते स्टार (लक्ष्य) रखना */
+      var starSpots = [
+        [12, -10], [28, -32], [-18, -22], [-35, 25],
+        [40, 18], [0, -45], [-42, -38], [22, 38]
+      ];
+      var starGeo = new THREE.OctahedronGeometry(1.1, 0);
+      var starMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      for (var s = 0; s < starSpots.length; s++) {
+        var sx = starSpots[s][0];
+        var sz = starSpots[s][1];
+        var sy = getTerrainHeight(sx, sz) + 1.6;
+        var st = new THREE.Mesh(starGeo, starMat);
+        st.position.set(sx, sy, sz);
+        scene.add(st);
+        stars.push(st);
+      }
+
+      setupControls();
+      animate();
+    }
+
+    function setupControls() {
+      var joyZone = document.getElementById("joyZone");
+      var joyKnob = document.getElementById("joyKnob");
+      var joyActive = false;
+
+      function updateJoy(clientX, clientY) {
+        var r = joyZone.getBoundingClientRect();
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        var dx = clientX - cx;
+        var dy = clientY - cy;
+        var maxR = 38;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
         }
-      } else {
-        if (document.exitFullscreen && document.fullscreenElement) {
-          document.exitFullscreen().catch(function(){});
-        }
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      }
-    }
-
-    function setInst(name, btn) {
-      curInst = name;
-      var bs = document.querySelectorAll(".inst-btn");
-      for (var i = 0; i < bs.length; i++) bs[i].classList.remove("active");
-      btn.classList.add("active");
-    }
-
-    /* कृष्ण / मूवी स्टाइल बांसुरी: दबाए रखने पर लगातार बजती है */
-    function startHeldFlute(freq) {
-      ensureAudio();
-      var now = ctx.currentTime;
-      heldStartTime = performance.now();
-      if (isRec) {
-        recNotes.push({ t: heldStartTime - recStart, f: freq, m: "flute", dur: 1.6 });
+        joyKnob.style.left = (34 + dx) + "px";
+        joyKnob.style.top = (34 + dy) + "px";
+        joyX = dx / maxR;
+        joyY = dy / maxR;
       }
 
-      if (heldFlute) {
-        heldFlute.osc.frequency.setTargetAtTime(freq, now, 0.045);
-        heldFlute.overtone.frequency.setTargetAtTime(freq * 2, now, 0.045);
-        heldFlute.freq = freq;
-        return;
-      }
-
-      var osc = ctx.createOscillator();
-      var overtone = ctx.createOscillator();
-      var vib = ctx.createOscillator();
-      var vibGain = ctx.createGain();
-      var mainGain = ctx.createGain();
-      var overGain = ctx.createGain();
-      var delay = ctx.createDelay(1.0);
-      var feedback = ctx.createGain();
-
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-
-      /* हल्का दूसरा हार्मोनिक ताकि बांसुरी में गहराई और मिठास आए */
-      overtone.type = "triangle";
-      overtone.frequency.setValueAtTime(freq * 2, now);
-      overGain.gain.setValueAtTime(0.055, now);
-
-      /* कृष्ण / मूवी बांसुरी जैसा हल्का कंपन (Vibrato) */
-      vib.type = "sine";
-      vib.frequency.setValueAtTime(5.2, now);
-      vibGain.gain.setValueAtTime(freq * 0.012, now);
-      vib.connect(vibGain);
-      vibGain.connect(osc.frequency);
-
-      /* हल्की स्टूडियो/घाटी जैसी गूंज */
-      delay.delayTime.setValueAtTime(0.24, now);
-      feedback.gain.setValueAtTime(0.26, now);
-
-      mainGain.gain.setValueAtTime(0.001, now);
-      mainGain.gain.linearRampToValueAtTime(0.32, now + 0.09);
-
-      osc.connect(mainGain);
-      overtone.connect(overGain);
-      overGain.connect(mainGain);
-
-      mainGain.connect(ctx.destination);
-      mainGain.connect(delay);
-      delay.connect(feedback);
-      feedback.connect(delay);
-      delay.connect(ctx.destination);
-
-      osc.start(now);
-      overtone.start(now);
-      vib.start(now);
-
-      heldFlute = {
-        freq: freq,
-        osc: osc,
-        overtone: overtone,
-        vib: vib,
-        mainGain: mainGain,
-        delay: delay,
-        feedback: feedback
-      };
-    }
-
-    function stopHeldFlute() {
-      if (!heldFlute || !ctx) return;
-      var h = heldFlute;
-      heldFlute = null;
-      var now = ctx.currentTime;
-      try {
-        h.mainGain.gain.cancelScheduledValues(now);
-        h.mainGain.gain.setValueAtTime(Math.max(0.001, h.mainGain.gain.value), now);
-        h.mainGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
-        setTimeout(function() {
-          try {
-            h.osc.stop();
-            h.overtone.stop();
-            h.vib.stop();
-            h.osc.disconnect();
-            h.overtone.disconnect();
-            h.vib.disconnect();
-            h.mainGain.disconnect();
-            h.delay.disconnect();
-            h.feedback.disconnect();
-          } catch (e) {}
-        }, 320);
-      } catch (e) {}
-    }
-
-    function playNote(freq, mode, save, customDur) {
-      if (save === undefined) save = true;
-      if (mode === "flute") {
-        ensureAudio();
-        var now = ctx.currentTime;
-        var dur = customDur || 1.65;
-        if (save && isRec) {
-          recNotes.push({ t: performance.now() - recStart, f: freq, m: "flute", dur: dur });
-        }
-        var osc = ctx.createOscillator();
-        var over = ctx.createOscillator();
-        var gain = ctx.createGain();
-        var overGain = ctx.createGain();
-        var delay = ctx.createDelay(1.0);
-        var fb = ctx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        over.type = "triangle";
-        over.frequency.setValueAtTime(freq * 2, now);
-        overGain.gain.setValueAtTime(0.05, now);
-
-        delay.delayTime.setValueAtTime(0.24, now);
-        fb.gain.setValueAtTime(0.24, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.3, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-        osc.connect(gain);
-        over.connect(overGain);
-        overGain.connect(gain);
-        gain.connect(ctx.destination);
-        gain.connect(delay);
-        delay.connect(fb);
-        fb.connect(delay);
-        delay.connect(ctx.destination);
-
-        osc.start(now);
-        over.start(now);
-        osc.stop(now + dur + 0.4);
-        over.stop(now + dur + 0.4);
-        return;
-      }
-
-      ensureAudio();
-      var now2 = ctx.currentTime;
-      if (save && isRec) {
-        recNotes.push({ t: performance.now() - recStart, f: freq, m: mode, dur: 1.1 });
-      }
-      var osc2 = ctx.createOscillator();
-      var gain2 = ctx.createGain();
-      if (mode === "guitar") {
-        osc2.type = "sawtooth";
-        gain2.gain.setValueAtTime(0.24, now2);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 1.15);
-      } else if (mode === "violin") {
-        osc2.type = "sawtooth";
-        gain2.gain.setValueAtTime(0.18, now2);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 1.3);
-      } else if (mode === "harmonium") {
-        osc2.type = "square";
-        gain2.gain.setValueAtTime(0.11, now2);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 0.9);
-      } else {
-        osc2.type = "triangle";
-        gain2.gain.setValueAtTime(0.28, now2);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now2 + 1.1);
-      }
-      osc2.frequency.setValueAtTime(freq, now2);
-      osc2.connect(gain2);
-      gain2.connect(ctx.destination);
-      osc2.start(now2);
-      osc2.stop(now2 + 1.35);
-    }
-
-    function bindInstantPlay(selector, getMode) {
-      var els = document.querySelectorAll(selector);
-      for (var i = 0; i < els.length; i++) {
-        (function(el) {
-          var trigger = function(e) {
-            e.preventDefault();
-            el.classList.add("pressed");
-            playNote(Number(el.getAttribute("data-f")), getMode(), true);
-            setTimeout(function() { el.classList.remove("pressed"); }, 180);
-          };
-          el.addEventListener("touchstart", trigger, { passive: false });
-          el.addEventListener("mousedown", trigger);
-        })(els[i]);
-      }
-    }
-    bindInstantPlay(".w-key, .b-key", function() { return curInst; });
-    bindInstantPlay(".g-fret", function() { return "guitar"; });
-
-    /* बांसुरी छेदों के लिए होल्ड + स्लाइड सपोर्ट */
-    (function setupFluteHold() {
-      var tube = document.getElementById("fluteTube");
-      var holes = document.querySelectorAll(".flute-hole");
-      var activeHoleEl = null;
-
-      function clearHoleHighlight() {
-        for (var i = 0; i < holes.length; i++) holes[i].classList.remove("pressed");
-      }
-
-      function pressHoleAtPoint(clientX, clientY) {
-        var target = document.elementFromPoint(clientX, clientY);
-        var hole = target && target.closest ? target.closest(".flute-hole") : null;
-        if (!hole) return;
-        var f = Number(hole.getAttribute("data-f"));
-        if (activeHoleEl !== hole) {
-          clearHoleHighlight();
-          hole.classList.add("pressed");
-          activeHoleEl = hole;
-        }
-        startHeldFlute(f);
-      }
-
-      function releaseHold() {
-        activeHoleEl = null;
-        clearHoleHighlight();
-        stopHeldFlute();
-      }
-
-      tube.addEventListener("touchstart", function(e) {
+      joyZone.addEventListener("touchstart", function(e) {
         e.preventDefault();
+        joyActive = true;
+        updateJoy(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+
+      joyZone.addEventListener("touchmove", function(e) {
+        e.preventDefault();
+        if (joyActive) updateJoy(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+
+      function resetJoy() {
+        joyActive = false;
+        joyX = 0;
+        joyY = 0;
+        joyKnob.style.left = "34px";
+        joyKnob.style.top = "34px";
+      }
+      joyZone.addEventListener("touchend", resetJoy);
+      joyZone.addEventListener("touchcancel", resetJoy);
+
+      /* स्क्रीन पर उंगली फिसलाकर कैमरा घुमाना */
+      var canvas = document.getElementById("gameCanvas");
+      var lastTouchX = null, lastTouchY = null;
+      canvas.addEventListener("touchstart", function(e) {
         var t = e.touches[0];
-        if (t) pressHoleAtPoint(t.clientX, t.clientY);
-      }, { passive: false });
+        lastTouchX = t.clientX;
+        lastTouchY = t.clientY;
+      }, { passive: true });
 
-      tube.addEventListener("touchmove", function(e) {
-        e.preventDefault();
+      canvas.addEventListener("touchmove", function(e) {
         var t = e.touches[0];
-        if (t) pressHoleAtPoint(t.clientX, t.clientY);
-      }, { passive: false });
+        if (lastTouchX !== null) {
+          camYaw -= (t.clientX - lastTouchX) * 0.008;
+          camPitch = Math.max(0.08, Math.min(0.85, camPitch + (t.clientY - lastTouchY) * 0.005));
+        }
+        lastTouchX = t.clientX;
+        lastTouchY = t.clientY;
+      }, { passive: true });
 
-      tube.addEventListener("touchend", function(e) {
+      canvas.addEventListener("touchend", function() {
+        lastTouchX = null;
+        lastTouchY = null;
+      });
+
+      /* कूदने और तेज़ दौड़ने के बटन */
+      document.getElementById("jumpBtn").addEventListener("touchstart", function(e) {
         e.preventDefault();
-        releaseHold();
+        if (isGrounded) {
+          velY = 0.34;
+          isGrounded = false;
+        }
       }, { passive: false });
 
-      tube.addEventListener("touchcancel", function(e) {
-        e.preventDefault();
-        releaseHold();
-      }, { passive: false });
+      var spBtn = document.getElementById("sprintBtn");
+      spBtn.addEventListener("touchstart", function(e) { e.preventDefault(); isSprinting = true; }, { passive: false });
+      spBtn.addEventListener("touchend", function() { isSprinting = false; });
 
-      for (var i = 0; i < holes.length; i++) {
-        (function(h) {
-          h.addEventListener("mousedown", function(e) {
-            e.preventDefault();
-            clearHoleHighlight();
-            h.classList.add("pressed");
-            activeHoleEl = h;
-            startHeldFlute(Number(h.getAttribute("data-f")));
-          });
-          h.addEventListener("mouseenter", function(e) {
-            if (e.buttons === 1) {
-              clearHoleHighlight();
-              h.classList.add("pressed");
-              activeHoleEl = h;
-              startHeldFlute(Number(h.getAttribute("data-f")));
-            }
-          });
-        })(holes[i]);
-      }
+      /* कीबोर्ड सपोर्ट (अगर कंप्यूटर पर चलाओ) */
+      var keys = {};
+      window.addEventListener("keydown", function(e) {
+        keys[e.key.toLowerCase()] = true;
+        if (e.code === "Space" && isGrounded) { velY = 0.34; isGrounded = false; }
+      });
+      window.addEventListener("keyup", function(e) { keys[e.key.toLowerCase()] = false; });
 
-      window.addEventListener("mouseup", releaseHold);
-    })();
+      setInterval(function() {
+        if (keys["w"] || keys["arrowup"]) joyY = -1;
+        else if (keys["s"] || keys["arrowdown"]) joyY = 1;
+        else if (!joyActive) joyY = 0;
 
-    function syncRecButtons() {
-      var has = recNotes.length > 0;
-      document.getElementById("playP").disabled = !has;
-      document.getElementById("playG").disabled = !has;
-      document.getElementById("playF").disabled = !has;
+        if (keys["a"] || keys["arrowleft"]) joyX = -1;
+        else if (keys["d"] || keys["arrowright"]) joyX = 1;
+        else if (!joyActive) joyX = 0;
+      }, 30);
+
+      window.addEventListener("resize", function() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
     }
 
-    function toggleRec(stId, btnId) {
-      var st = document.getElementById(stId);
-      var b = document.getElementById(btnId);
-      if (!isRec) {
-        isRec = true;
-        recNotes = [];
-        recStart = performance.now();
-        b.textContent = "⏹ रोकें";
-        st.textContent = "रिकॉर्डिंग चालू है... बांसुरी पर उंगली दबाए रखो या बजाओ!";
+    function startGame() {
+      document.getElementById("startScreen").style.display = "none";
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      }
+      if (!gameStarted) {
+        gameStarted = true;
+        init3D();
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      var speed = isSprinting ? 0.36 : 0.21;
+      var moveMag = Math.sqrt(joyX * joyX + joyY * joyY);
+
+      if (moveMag > 0.08) {
+        var forwardX = -Math.sin(camYaw);
+        var forwardZ = -Math.cos(camYaw);
+        var rightX = Math.cos(camYaw);
+        var rightZ = -Math.sin(camYaw);
+
+        var dirX = forwardX * (-joyY) + rightX * joyX;
+        var dirZ = forwardZ * (-joyY) + rightZ * joyZ;
+        var norm = Math.sqrt(dirX * dirX + dirZ * dirZ) || 1;
+        dirX /= norm;
+        dirZ /= norm;
+
+        player.position.x += dirX * speed * Math.min(1, moveMag);
+        player.position.z += dirZ * speed * Math.min(1, moveMag);
+
+        /* सीमा के अंदर रखना */
+        player.position.x = Math.max(-105, Math.min(105, player.position.x));
+        player.position.z = Math.max(-105, Math.min(105, player.position.z));
+
+        /* जिस दिशा में चले उधर चेहरा घुमाना */
+        player.rotation.y = Math.atan2(dirX, dirZ);
+
+        /* हाथ-पैर चलने का एनिमेशन */
+        walkCycle += isSprinting ? 0.28 : 0.18;
+        leftLeg.rotation.x = Math.sin(walkCycle) * 0.65;
+        rightLeg.rotation.x = -Math.sin(walkCycle) * 0.65;
+        leftArm.rotation.x = -Math.sin(walkCycle) * 0.55;
+        rightArm.rotation.x = Math.sin(walkCycle) * 0.55;
       } else {
-        isRec = false;
-        stopHeldFlute();
-        b.textContent = "⏺ धुन रिकॉर्ड";
-        syncRecButtons();
-        st.textContent = "रिकॉर्ड हो गया (" + recNotes.length + " सुर)।";
+        leftLeg.rotation.x = 0;
+        rightLeg.rotation.x = 0;
+        leftArm.rotation.x = 0;
+        rightArm.rotation.x = 0;
       }
-    }
 
-    function playRec(stId) {
-      if (!recNotes.length) return;
-      document.getElementById(stId).textContent = "आपकी धुन चल रही है...";
-      for (var i = 0; i < recNotes.length; i++) {
-        (function(n) {
-          timers.push(setTimeout(function() { playNote(n.f, n.m, false, n.dur || 1.5); }, n.t));
-        })(recNotes[i]);
-      }
-    }
-
-    function clearRec(stId) {
-      recNotes = [];
-      syncRecButtons();
-      document.getElementById(stId).textContent = "रिकॉर्डिंग साफ़ कर दी गई।";
-    }
-
-    function stopAll() {
-      stopHeldFlute();
-      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
-      timers = [];
-      if (loopId) { clearInterval(loopId); loopId = null; }
-      speechSynthesis.cancel();
-      document.getElementById("vStatus").textContent = "रोक दिया गया।";
-    }
-
-    function runStoryWithTune() {
-      var txt = document.getElementById("storyBox").value.trim();
-      if (!txt) {
-        document.getElementById("vStatus").textContent = "पहले ऊपर कुछ लिखो भाई!";
-        return;
-      }
-      stopAll();
-      if (recNotes.length > 0) {
-        var maxT = 1200;
-        for (var i = 0; i < recNotes.length; i++) if (recNotes[i].t + 1200 > maxT) maxT = recNotes[i].t + 1200;
-        var runTune = function() {
-          for (var k = 0; k < recNotes.length; k++) {
-            (function(ev) { timers.push(setTimeout(function() { playNote(ev.f, ev.m, false, ev.dur || 1.5); }, ev.t)); })(recNotes[k]);
-          }
-        };
-        runTune();
-        loopId = setInterval(runTune, maxT);
+      /* पहाड़ी ज़मीन की ऊँचाई और गुरुत्वाकर्षण (Gravity) */
+      var groundY = getTerrainHeight(player.position.x, player.position.z);
+      player.position.y += velY;
+      if (player.position.y > groundY) {
+        velY -= 0.018;
+        isGrounded = false;
       } else {
-        var defSeq = [293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
-        var idx = 0;
-        playNote(defSeq[0], "flute", false, 1.5);
-        loopId = setInterval(function() {
-          idx = (idx + 1) % defSeq.length;
-          playNote(defSeq[idx], "flute", false, 1.5);
-        }, 850);
+        player.position.y = groundY;
+        velY = 0;
+        isGrounded = true;
       }
 
-      var u = new SpeechSynthesisUtterance(txt);
-      u.lang = "hi-IN";
-      u.rate = 0.94;
-      u.onstart = function() { document.getElementById("vStatus").textContent = "धुन और आवाज़ साथ चल रही है..."; };
-      u.onend = function() { stopAll(); document.getElementById("vStatus").textContent = "पूरा हो गया।"; };
-      speechSynthesis.speak(u);
+      document.getElementById("altVal").textContent = Math.max(0, Math.round(player.position.y + 8));
+
+      /* स्टार घुमाना और इकट्ठा करना */
+      for (var i = stars.length - 1; i >= 0; i--) {
+        var st = stars[i];
+        st.rotation.y += 0.04;
+        var dx = player.position.x - st.position.x;
+        var dz = player.position.z - st.position.z;
+        var dy = (player.position.y + 1.2) - st.position.y;
+        if (Math.sqrt(dx * dx + dy * dy + dz * dz) < 2.2) {
+          scene.remove(st);
+          stars.splice(i, 1);
+          collected++;
+          document.getElementById("starCount").textContent = collected;
+        }
+      }
+
+      /* खिलाड़ी के पीछे-ऊपर से चलता हुआ 3D कैमरा */
+      var camDist = 9.5;
+      var targetCamX = player.position.x + Math.sin(camYaw) * camDist * Math.cos(camPitch);
+      var targetCamZ = player.position.z + Math.cos(camYaw) * camDist * Math.cos(camPitch);
+      var targetCamY = player.position.y + 2.4 + Math.sin(camPitch) * camDist;
+
+      camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.16);
+      camera.lookAt(player.position.x, player.position.y + 1.8, player.position.z);
+
+      renderer.render(scene, camera);
     }
   </script>
 </body>
