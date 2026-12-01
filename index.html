@@ -3,89 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Pahadi Adventure</title>
+  <title>SHADOW ARENA 2D</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; font-family: system-ui, sans-serif; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1120; }
-    #gameCanvas { display: block; width: 100vw; height: 100vh; }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05070d; }
+    canvas { display: block; width: 100vw; height: 100vh; }
 
-    /* ऊपर स्कोर और ऊँचाई बार */
+    /* ऊपर लाइव स्कोर, वेव और हेल्थ */
     .hud {
       position: fixed;
-      top: 12px;
+      top: 10px;
       left: 12px;
       right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       z-index: 20;
       pointer-events: none;
     }
-    .badge {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fef3c7;
-      padding: 8px 14px;
+    .pill {
+      background: rgba(10, 15, 28, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      backdrop-filter: blur(4px);
+    }
+    .hp-wrap {
+      width: 120px;
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #475569;
+    }
+    #hpBar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.12s;
     }
 
-    /* बाएँ हाथ का जॉयस्टिक */
-    #joyZone {
+    /* बायाँ जॉयस्टिक (मूवमेंट) */
+    .joy-base {
       position: fixed;
-      bottom: 24px;
-      left: 24px;
-      width: 120px;
-      height: 120px;
+      bottom: 22px;
+      width: 118px;
+      height: 118px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
-      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(56, 189, 248, 0.4);
       z-index: 25;
       touch-action: none;
     }
-    #joyKnob {
+    #moveZone { left: 22px; }
+    #aimZone { right: 22px; border-color: rgba(244, 63, 94, 0.55); }
+
+    .joy-knob {
       position: absolute;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       left: 34px;
       top: 34px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fbbf24, #d97706);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
       pointer-events: none;
     }
+    #moveKnob { background: radial-gradient(circle, #38bdf8, #0284c7); box-shadow: 0 0 14px #38bdf8; }
+    #aimKnob { background: radial-gradient(circle, #fb7185, #e11d48); box-shadow: 0 0 14px #f43f5e; }
 
-    /* दाएँ हाथ के बटन (कूदना और तेज़ दौड़ना) */
-    .right-controls {
+    /* बीच-नीचे स्पेशल पावर बटन */
+    .power-bar {
       position: fixed;
-      bottom: 26px;
-      right: 22px;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       z-index: 25;
     }
-    .ctrl-btn {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.45);
-      color: #fff;
-      font-size: 13px;
+    .p-btn {
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12px;
       font-weight: 900;
+      color: #fff;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
-    #jumpBtn { background: rgba(225, 29, 72, 0.85); }
-    #sprintBtn { background: rgba(37, 99, 235, 0.85); width: 62px; height: 62px; align-self: flex-end; }
+    #dashBtn { background: rgba(14, 165, 233, 0.85); }
+    #blastBtn { background: rgba(100, 116, 139, 0.65); }
+    #blastBtn.ready {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      border-color: #fde047;
+      box-shadow: 0 0 20px #f59e0b;
+    }
 
-    /* शुरुआत की स्क्रीन */
-    #startScreen {
+    /* स्टार्ट / गेम ओवर स्क्रीन */
+    .overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85), rgba(5, 8, 17, 0.96));
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(3, 6, 14, 0.97));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -95,392 +114,448 @@
       z-index: 50;
       color: #fff;
     }
-    #startScreen h1 { color: #fbbf24; font-size: 26px; margin: 0 0 8px; }
-    #startScreen p { color: #cbd5e1; font-size: 14px; max-width: 340px; margin: 0 0 20px; line-height: 1.5; }
-    #playStartBtn {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    .overlay h1 { font-size: 28px; color: #38bdf8; margin: 0 0 8px; letter-spacing: 1px; }
+    .overlay p { font-size: 14px; color: #cbd5e1; max-width: 360px; margin: 0 0 20px; line-height: 1.5; }
+    .big-start {
+      background: linear-gradient(135deg, #e11d48, #f59e0b);
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 14px 28px;
+      padding: 15px 30px;
       font-size: 16px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 8px 25px rgba(234, 88, 12, 0.45);
+      box-shadow: 0 8px 28px rgba(225, 29, 72, 0.5);
     }
   </style>
 </head>
 <body>
-  <div id="startScreen">
-    <h1>🏔 3D पहाड़ी एडवेंचर</h1>
-    <p>बाएँ जॉयस्टिक से चलो, दाएँ स्क्रीन फिसलाकर कैमरा घुमाओ, और पहाड़ियों पर चढ़कर चमकते स्टार इकट्ठा करो!</p>
-    <button type="button" id="playStartBtn" onclick="startGame()">▶ खेल शुरू करें</button>
+  <div class="overlay" id="startOverlay">
+    <h1>⚔️ SHADOW ARENA 2D</h1>
+    <p>बाएँ जॉयस्टिक से भागो, दाएँ जॉयस्टिक से चारों तरफ़ गोलियाँ चलाओ, डैश से बचो और 100% एनर्जी पर सुपर ब्लास्ट फोड़ो!</p>
+    <button type="button" class="big-start" onclick="startBattle()">🔥 युद्ध शुरू करें</button>
+  </div>
+
+  <div class="overlay" id="overOverlay" style="display:none;">
+    <h1 style="color:#f43f5e;">💀 युद्ध समाप्त</h1>
+    <p id="finalStats">स्कोर: 0 | वेव: 1</p>
+    <button type="button" class="big-start" onclick="startBattle()">🔄 फिर से लड़ें</button>
   </div>
 
   <div class="hud">
-    <div class="badge">⭐ स्टार: <span id="starCount">0</span> / 8</div>
-    <div class="badge">⛰ ऊँचाई: <span id="altVal">0</span>m</div>
+    <div class="hp-wrap"><div id="hpBar"></div></div>
+    <div class="pill">🌊 वेव: <span id="waveNum">1</span></div>
+    <div class="pill">🏆 स्कोर: <span id="scoreNum">0</span></div>
   </div>
 
-  <div id="joyZone"><div id="joyKnob"></div></div>
+  <div class="joy-base" id="moveZone"><div class="joy-knob" id="moveKnob"></div></div>
+  <div class="joy-base" id="aimZone"><div class="joy-knob" id="aimKnob"></div></div>
 
-  <div class="right-controls">
-    <button type="button" class="ctrl-btn" id="sprintBtn">⚡ तेज़</button>
-    <button type="button" class="ctrl-btn" id="jumpBtn">⬆ कूदो</button>
+  <div class="power-bar">
+    <button type="button" class="p-btn" id="dashBtn" onclick="triggerDash()">💨 डैश</button>
+    <button type="button" class="p-btn" id="blastBtn" onclick="triggerBlast()">⚡ ब्लास्ट (0%)</button>
   </div>
 
-  <canvas id="gameCanvas"></canvas>
+  <canvas id="arena"></canvas>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    var scene, camera, renderer, player, leftArm, rightArm, leftLeg, rightLeg;
-    var stars = [];
-    var collected = 0;
-    var camYaw = 0;
-    var camPitch = 0.32;
-    var joyX = 0, joyY = 0;
-    var velY = 0;
-    var isGrounded = true;
-    var isSprinting = false;
-    var walkCycle = 0;
-    var gameStarted = false;
+    var canvas = document.getElementById("arena");
+    var c = canvas.getContext("2d");
+    var W = canvas.width = window.innerWidth;
+    var H = canvas.height = window.innerHeight;
 
-    /* पहाड़ियों की ऊँचाई निकालने का गणितीय फ़ंक्शन */
-    function getTerrainHeight(x, z) {
-      var h = Math.sin(x * 0.045) * Math.cos(z * 0.045) * 9.5;
-      h += Math.sin(x * 0.11 + z * 0.09) * 3.2;
-      /* बीच में एक बड़ी मुख्य पहाड़ी चोटी */
-      var distPeak = Math.sqrt((x - 28) * (x - 28) + (z + 32) * (z + 32));
-      if (distPeak < 34) {
-        h += (1 - distPeak / 34) * 18;
-      }
-      var distPeak2 = Math.sqrt((x + 35) * (x + 35) + (z - 25) * (z - 25));
-      if (distPeak2 < 28) {
-        h += (1 - distPeak2 / 28) * 14;
-      }
-      return h;
+    window.addEventListener("resize", function() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+
+    /* साउंड इंजन */
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var actx = null;
+    function sfx(freq, type, dur, vol) {
+      try {
+        if (!actx) actx = new AudioCtx();
+        if (actx.state === "suspended") actx.resume();
+        var now = actx.currentTime;
+        var o = actx.createOscillator();
+        var g = actx.createGain();
+        o.type = type || "sawtooth";
+        o.frequency.setValueAtTime(freq, now);
+        o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * 0.35), now + dur);
+        g.gain.setValueAtTime(vol || 0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g);
+        g.connect(actx.destination);
+        o.start(now);
+        o.stop(now + dur + 0.02);
+      } catch (e) {}
     }
 
-    function init3D() {
-      var canvas = document.getElementById("gameCanvas");
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x7dd3fc);
-      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0085);
+    var running = false;
+    var player = { x: W / 2, y: H / 2, r: 16, hp: 100, maxHp: 100, angle: 0, dashCd: 0, dashTime: 0 };
+    var bullets = [];
+    var enemies = [];
+    var particles = [];
+    var pickups = [];
+    var score = 0;
+    var wave = 1;
+    var energy = 0;
+    var shake = 0;
+    var shootTimer = 0;
+    var spawnTimer = 0;
 
-      camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 400);
+    var moveVec = { x: 0, y: 0 };
+    var aimVec = { x: 0, y: 0, active: false };
 
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    function bindStick(zoneId, knobId, vecObj, isAim) {
+      var zone = document.getElementById(zoneId);
+      var knob = document.getElementById(knobId);
+      var touchId = null;
 
-      /* रोशनी (सूरज और आसमान) */
-      var hemi = new THREE.HemisphereLight(0xffffff, 0x1e3a2f, 0.85);
-      scene.add(hemi);
-
-      var sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
-      sun.position.set(45, 80, 35);
-      scene.add(sun);
-
-      /* 3D पहाड़ी ज़मीन बनाना */
-      var geo = new THREE.PlaneGeometry(240, 240, 96, 96);
-      geo.rotateX(-Math.PI / 2);
-      var pos = geo.attributes.position;
-      var colors = [];
-      for (var i = 0; i < pos.count; i++) {
-        var vx = pos.getX(i);
-        var vz = pos.getZ(i);
-        var vy = getTerrainHeight(vx, vz);
-        pos.setY(i, vy);
-
-        /* ऊँचाई के हिसाब से घास और चट्टान का रंग */
-        if (vy > 13) {
-          colors.push(0.55, 0.52, 0.48); // पहाड़ की चट्टान
-        } else if (vy > 5) {
-          colors.push(0.22, 0.58, 0.28); // ऊँची घास
-        } else {
-          colors.push(0.14, 0.45, 0.22); // मैदान
-        }
-      }
-      geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-      geo.computeVertexNormals();
-
-      var groundMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-      var ground = new THREE.Mesh(geo, groundMat);
-      scene.add(ground);
-
-      /* जंगल के पेड़ लगाना */
-      var trunkMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21 });
-      var leafMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
-      for (var t = 0; t < 55; t++) {
-        var tx = (Math.random() - 0.5) * 180;
-        var tz = (Math.random() - 0.5) * 180;
-        if (Math.abs(tx) < 8 && Math.abs(tz) < 8) continue;
-        var ty = getTerrainHeight(tx, tz);
-        if (ty > 15) continue;
-
-        var tree = new THREE.Group();
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 2.4, 6), trunkMat);
-        trunk.position.y = 1.2;
-        var crown = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.2, 7), leafMat);
-        crown.position.y = 3.8;
-        tree.add(trunk);
-        tree.add(crown);
-        tree.position.set(tx, ty, tz);
-        scene.add(tree);
-      }
-
-      /* 3D इंसान जैसा खिलाड़ी बनाना */
-      player = new THREE.Group();
-      var shirtMat = new THREE.MeshLambertMaterial({ color: 0xe11d48 });
-      var pantMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-      var skinMat = new THREE.MeshLambertMaterial({ color: 0xfdba74 });
-
-      var torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.15, 0.48), shirtMat);
-      torso.position.y = 1.45;
-      player.add(torso);
-
-      var head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), skinMat);
-      head.position.y = 2.42;
-      player.add(head);
-
-      leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.28), skinMat);
-      leftArm.position.set(-0.64, 1.45, 0);
-      player.add(leftArm);
-
-      rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.28), skinMat);
-      rightArm.position.set(0.64, 1.45, 0);
-      player.add(rightArm);
-
-      leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.95, 0.34), pantMat);
-      leftLeg.position.set(-0.24, 0.48, 0);
-      player.add(leftLeg);
-
-      rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.95, 0.34), pantMat);
-      rightLeg.position.set(0.24, 0.48, 0);
-      player.add(rightLeg);
-
-      player.position.set(0, getTerrainHeight(0, 0), 0);
-      scene.add(player);
-
-      /* पहाड़ियों पर 8 चमकते स्टार (लक्ष्य) रखना */
-      var starSpots = [
-        [12, -10], [28, -32], [-18, -22], [-35, 25],
-        [40, 18], [0, -45], [-42, -38], [22, 38]
-      ];
-      var starGeo = new THREE.OctahedronGeometry(1.1, 0);
-      var starMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      for (var s = 0; s < starSpots.length; s++) {
-        var sx = starSpots[s][0];
-        var sz = starSpots[s][1];
-        var sy = getTerrainHeight(sx, sz) + 1.6;
-        var st = new THREE.Mesh(starGeo, starMat);
-        st.position.set(sx, sy, sz);
-        scene.add(st);
-        stars.push(st);
-      }
-
-      setupControls();
-      animate();
-    }
-
-    function setupControls() {
-      var joyZone = document.getElementById("joyZone");
-      var joyKnob = document.getElementById("joyKnob");
-      var joyActive = false;
-
-      function updateJoy(clientX, clientY) {
-        var r = joyZone.getBoundingClientRect();
+      function update(clientX, clientY) {
+        var r = zone.getBoundingClientRect();
         var cx = r.left + r.width / 2;
         var cy = r.top + r.height / 2;
         var dx = clientX - cx;
         var dy = clientY - cy;
         var maxR = 38;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist > maxR) {
-          dx = (dx / dist) * maxR;
-          dy = (dy / dist) * maxR;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d > maxR) {
+          dx = (dx / d) * maxR;
+          dy = (dy / d) * maxR;
         }
-        joyKnob.style.left = (34 + dx) + "px";
-        joyKnob.style.top = (34 + dy) + "px";
-        joyX = dx / maxR;
-        joyY = dy / maxR;
+        knob.style.left = (34 + dx) + "px";
+        knob.style.top = (34 + dy) + "px";
+        vecObj.x = dx / maxR;
+        vecObj.y = dy / maxR;
+        if (isAim) vecObj.active = d > 8;
       }
 
-      joyZone.addEventListener("touchstart", function(e) {
-        e.preventDefault();
-        joyActive = true;
-        updateJoy(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-
-      joyZone.addEventListener("touchmove", function(e) {
-        e.preventDefault();
-        if (joyActive) updateJoy(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-
-      function resetJoy() {
-        joyActive = false;
-        joyX = 0;
-        joyY = 0;
-        joyKnob.style.left = "34px";
-        joyKnob.style.top = "34px";
+      function reset() {
+        touchId = null;
+        knob.style.left = "34px";
+        knob.style.top = "34px";
+        vecObj.x = 0;
+        vecObj.y = 0;
+        if (isAim) vecObj.active = false;
       }
-      joyZone.addEventListener("touchend", resetJoy);
-      joyZone.addEventListener("touchcancel", resetJoy);
 
-      /* स्क्रीन पर उंगली फिसलाकर कैमरा घुमाना */
-      var canvas = document.getElementById("gameCanvas");
-      var lastTouchX = null, lastTouchY = null;
-      canvas.addEventListener("touchstart", function(e) {
-        var t = e.touches[0];
-        lastTouchX = t.clientX;
-        lastTouchY = t.clientY;
-      }, { passive: true });
-
-      canvas.addEventListener("touchmove", function(e) {
-        var t = e.touches[0];
-        if (lastTouchX !== null) {
-          camYaw -= (t.clientX - lastTouchX) * 0.008;
-          camPitch = Math.max(0.08, Math.min(0.85, camPitch + (t.clientY - lastTouchY) * 0.005));
-        }
-        lastTouchX = t.clientX;
-        lastTouchY = t.clientY;
-      }, { passive: true });
-
-      canvas.addEventListener("touchend", function() {
-        lastTouchX = null;
-        lastTouchY = null;
-      });
-
-      /* कूदने और तेज़ दौड़ने के बटन */
-      document.getElementById("jumpBtn").addEventListener("touchstart", function(e) {
+      zone.addEventListener("touchstart", function(e) {
         e.preventDefault();
-        if (isGrounded) {
-          velY = 0.34;
-          isGrounded = false;
+        var t = e.changedTouches[0];
+        touchId = t.identifier;
+        update(t.clientX, t.clientY);
+      }, { passive: false });
+
+      zone.addEventListener("touchmove", function(e) {
+        e.preventDefault();
+        for (var i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === touchId) {
+            update(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+          }
         }
       }, { passive: false });
 
-      var spBtn = document.getElementById("sprintBtn");
-      spBtn.addEventListener("touchstart", function(e) { e.preventDefault(); isSprinting = true; }, { passive: false });
-      spBtn.addEventListener("touchend", function() { isSprinting = false; });
-
-      /* कीबोर्ड सपोर्ट (अगर कंप्यूटर पर चलाओ) */
-      var keys = {};
-      window.addEventListener("keydown", function(e) {
-        keys[e.key.toLowerCase()] = true;
-        if (e.code === "Space" && isGrounded) { velY = 0.34; isGrounded = false; }
+      zone.addEventListener("touchend", function(e) {
+        for (var i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === touchId) reset();
+        }
       });
-      window.addEventListener("keyup", function(e) { keys[e.key.toLowerCase()] = false; });
+      zone.addEventListener("touchcancel", reset);
+    }
 
-      setInterval(function() {
-        if (keys["w"] || keys["arrowup"]) joyY = -1;
-        else if (keys["s"] || keys["arrowdown"]) joyY = 1;
-        else if (!joyActive) joyY = 0;
+    bindStick("moveZone", "moveKnob", moveVec, false);
+    bindStick("aimZone", "aimKnob", aimVec, true);
 
-        if (keys["a"] || keys["arrowleft"]) joyX = -1;
-        else if (keys["d"] || keys["arrowright"]) joyX = 1;
-        else if (!joyActive) joyX = 0;
-      }, 30);
+    function addParticles(x, y, color, count) {
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var sp = 1.5 + Math.random() * 5.5;
+        particles.push({
+          x: x, y: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 24 + Math.random() * 16,
+          color: color,
+          size: 2 + Math.random() * 3.5
+        });
+      }
+    }
 
-      window.addEventListener("resize", function() {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+    function triggerDash() {
+      if (!running || player.dashCd > 0) return;
+      player.dashTime = 10;
+      player.dashCd = 55;
+      shake = 5;
+      sfx(520, "triangle", 0.14, 0.15);
+      addParticles(player.x, player.y, "#38bdf8", 14);
+    }
+
+    function triggerBlast() {
+      if (!running || energy < 100) return;
+      energy = 0;
+      updateHUD();
+      shake = 18;
+      sfx(160, "sawtooth", 0.45, 0.25);
+      addParticles(player.x, player.y, "#fbbf24", 45);
+      for (var i = enemies.length - 1; i >= 0; i--) {
+        var e = enemies[i];
+        var d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (d < 290) {
+          addParticles(e.x, e.y, e.color, 18);
+          score += e.points;
+          enemies.splice(i, 1);
+        }
+      }
+      updateHUD();
+    }
+
+    function spawnEnemy() {
+      var side = Math.floor(Math.random() * 4);
+      var ex = 0, ey = 0;
+      if (side === 0) { ex = Math.random() * W; ey = -25; }
+      else if (side === 1) { ex = W + 25; ey = Math.random() * H; }
+      else if (side === 2) { ex = Math.random() * W; ey = H + 25; }
+      else { ex = -25; ey = Math.random() * H; }
+
+      var isHeavy = Math.random() < Math.min(0.35, wave * 0.06);
+      enemies.push({
+        x: ex,
+        y: ey,
+        r: isHeavy ? 22 : 14,
+        hp: isHeavy ? (4 + wave) : (1 + Math.floor(wave / 2)),
+        speed: isHeavy ? (1.25 + wave * 0.06) : (2.1 + Math.random() * 0.8 + wave * 0.08),
+        color: isHeavy ? "#f97316" : "#f43f5e",
+        points: isHeavy ? 30 : 10
       });
     }
 
-    function startGame() {
-      document.getElementById("startScreen").style.display = "none";
+    function updateHUD() {
+      document.getElementById("hpBar").style.width = Math.max(0, (player.hp / player.maxHp) * 100) + "%";
+      document.getElementById("waveNum").textContent = wave;
+      document.getElementById("scoreNum").textContent = score;
+      var bBtn = document.getElementById("blastBtn");
+      bBtn.textContent = "⚡ ब्लास्ट (" + Math.min(100, energy) + "%)";
+      if (energy >= 100) bBtn.classList.add("ready");
+      else bBtn.classList.remove("ready");
+    }
+
+    function startBattle() {
+      document.getElementById("startOverlay").style.display = "none";
+      document.getElementById("overOverlay").style.display = "none";
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(function(){});
       }
-      if (!gameStarted) {
-        gameStarted = true;
-        init3D();
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(function(){});
       }
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      player.x = W / 2;
+      player.y = H / 2;
+      player.hp = 100;
+      player.dashCd = 0;
+      player.dashTime = 0;
+      bullets = [];
+      enemies = [];
+      particles = [];
+      pickups = [];
+      score = 0;
+      wave = 1;
+      energy = 0;
+      running = true;
+      updateHUD();
     }
 
-    function animate() {
-      requestAnimationFrame(animate);
+    function loop() {
+      requestAnimationFrame(loop);
 
-      var speed = isSprinting ? 0.36 : 0.21;
-      var moveMag = Math.sqrt(joyX * joyX + joyY * joyY);
+      /* गहरा टेक-एरिना बैकग्राउंड */
+      c.fillStyle = "rgba(7, 11, 20, 0.42)";
+      c.fillRect(0, 0, W, H);
 
-      if (moveMag > 0.08) {
-        var forwardX = -Math.sin(camYaw);
-        var forwardZ = -Math.cos(camYaw);
-        var rightX = Math.cos(camYaw);
-        var rightZ = -Math.sin(camYaw);
-
-        var dirX = forwardX * (-joyY) + rightX * joyX;
-        var dirZ = forwardZ * (-joyY) + rightZ * joyZ;
-        var norm = Math.sqrt(dirX * dirX + dirZ * dirZ) || 1;
-        dirX /= norm;
-        dirZ /= norm;
-
-        player.position.x += dirX * speed * Math.min(1, moveMag);
-        player.position.z += dirZ * speed * Math.min(1, moveMag);
-
-        /* सीमा के अंदर रखना */
-        player.position.x = Math.max(-105, Math.min(105, player.position.x));
-        player.position.z = Math.max(-105, Math.min(105, player.position.z));
-
-        /* जिस दिशा में चले उधर चेहरा घुमाना */
-        player.rotation.y = Math.atan2(dirX, dirZ);
-
-        /* हाथ-पैर चलने का एनिमेशन */
-        walkCycle += isSprinting ? 0.28 : 0.18;
-        leftLeg.rotation.x = Math.sin(walkCycle) * 0.65;
-        rightLeg.rotation.x = -Math.sin(walkCycle) * 0.65;
-        leftArm.rotation.x = -Math.sin(walkCycle) * 0.55;
-        rightArm.rotation.x = Math.sin(walkCycle) * 0.55;
-      } else {
-        leftLeg.rotation.x = 0;
-        rightLeg.rotation.x = 0;
-        leftArm.rotation.x = 0;
-        rightArm.rotation.x = 0;
+      c.save();
+      if (shake > 0) {
+        c.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        shake *= 0.85;
+        if (shake < 0.4) shake = 0;
       }
 
-      /* पहाड़ी ज़मीन की ऊँचाई और गुरुत्वाकर्षण (Gravity) */
-      var groundY = getTerrainHeight(player.position.x, player.position.z);
-      player.position.y += velY;
-      if (player.position.y > groundY) {
-        velY -= 0.018;
-        isGrounded = false;
-      } else {
-        player.position.y = groundY;
-        velY = 0;
-        isGrounded = true;
+      /* एरिना ग्रिड लाइन्स */
+      c.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      c.lineWidth = 1;
+      for (var gx = 0; gx < W; gx += 46) {
+        c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, H); c.stroke();
+      }
+      for (var gy = 0; gy < H; gy += 46) {
+        c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       }
 
-      document.getElementById("altVal").textContent = Math.max(0, Math.round(player.position.y + 8));
+      if (!running) {
+        c.restore();
+        return;
+      }
 
-      /* स्टार घुमाना और इकट्ठा करना */
-      for (var i = stars.length - 1; i >= 0; i--) {
-        var st = stars[i];
-        st.rotation.y += 0.04;
-        var dx = player.position.x - st.position.x;
-        var dz = player.position.z - st.position.z;
-        var dy = (player.position.y + 1.2) - st.position.y;
-        if (Math.sqrt(dx * dx + dy * dy + dz * dz) < 2.2) {
-          scene.remove(st);
-          stars.splice(i, 1);
-          collected++;
-          document.getElementById("starCount").textContent = collected;
+      /* खिलाड़ी की गति और डैश */
+      if (player.dashCd > 0) player.dashCd--;
+      var spd = player.dashTime > 0 ? 11.5 : 4.2;
+      if (player.dashTime > 0) player.dashTime--;
+
+      player.x += moveVec.x * spd;
+      player.y += moveVec.y * spd;
+      player.x = Math.max(player.r, Math.min(W - player.r, player.x));
+      player.y = Math.max(player.r, Math.min(H - player.r, player.y));
+
+      /* निशाना और गोलीबारी */
+      if (aimVec.active) {
+        player.angle = Math.atan2(aimVec.y, aimVec.x);
+        if (shootTimer <= 0) {
+          bullets.push({
+            x: player.x + Math.cos(player.angle) * 20,
+            y: player.y + Math.sin(player.angle) * 20,
+            vx: Math.cos(player.angle) * 11,
+            vy: Math.sin(player.angle) * 11,
+            life: 65
+          });
+          sfx(720, "square", 0.06, 0.06);
+          shootTimer = 7;
+        }
+      } else if (Math.hypot(moveVec.x, moveVec.y) > 0.1) {
+        player.angle = Math.atan2(moveVec.y, moveVec.x);
+      }
+      if (shootTimer > 0) shootTimer--;
+
+      /* दुश्मन पैदा करना और वेव बढ़ाना */
+      wave = 1 + Math.floor(score / 180);
+      spawnTimer--;
+      if (spawnTimer <= 0) {
+        spawnEnemy();
+        spawnTimer = Math.max(18, 58 - wave * 4);
+      }
+
+      /* हेल्थ पिकअप */
+      for (var p = pickups.length - 1; p >= 0; p--) {
+        var pk = pickups[p];
+        c.fillStyle = "#22c55e";
+        c.beginPath();
+        c.arc(pk.x, pk.y, 8, 0, Math.PI * 2);
+        c.fill();
+        if (Math.hypot(player.x - pk.x, player.y - pk.y) < player.r + 10) {
+          player.hp = Math.min(player.maxHp, player.hp + 20);
+          sfx(640, "sine", 0.14, 0.14);
+          pickups.splice(p, 1);
+          updateHUD();
         }
       }
 
-      /* खिलाड़ी के पीछे-ऊपर से चलता हुआ 3D कैमरा */
-      var camDist = 9.5;
-      var targetCamX = player.position.x + Math.sin(camYaw) * camDist * Math.cos(camPitch);
-      var targetCamZ = player.position.z + Math.cos(camYaw) * camDist * Math.cos(camPitch);
-      var targetCamY = player.position.y + 2.4 + Math.sin(camPitch) * camDist;
+      /* गोलियाँ चलाना */
+      for (var i = bullets.length - 1; i >= 0; i--) {
+        var b = bullets[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life--;
+        c.fillStyle = "#fde047";
+        c.shadowBlur = 10;
+        c.shadowColor = "#f59e0b";
+        c.beginPath();
+        c.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+        c.fill();
+        c.shadowBlur = 0;
 
-      camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.16);
-      camera.lookAt(player.position.x, player.position.y + 1.8, player.position.z);
+        if (b.life <= 0 || b.x < 0 || b.x > W || b.y < 0 || b.y > H) {
+          bullets.splice(i, 1);
+        }
+      }
 
-      renderer.render(scene, camera);
+      /* दुश्मनों की चाल और टक्कर */
+      for (var j = enemies.length - 1; j >= 0; j--) {
+        var e = enemies[j];
+        var ang = Math.atan2(player.y - e.y, player.x - e.x);
+        e.x += Math.cos(ang) * e.speed;
+        e.y += Math.sin(ang) * e.speed;
+
+        c.fillStyle = e.color;
+        c.shadowBlur = 12;
+        c.shadowColor = e.color;
+        c.beginPath();
+        c.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        c.fill();
+        c.shadowBlur = 0;
+
+        /* गोली से दुश्मन को लगना */
+        var killed = false;
+        for (var k = bullets.length - 1; k >= 0; k--) {
+          var bl = bullets[k];
+          if (Math.hypot(e.x - bl.x, e.y - bl.y) < e.r + 5) {
+            bullets.splice(k, 1);
+            e.hp--;
+            addParticles(bl.x, bl.y, "#fde047", 5);
+            if (e.hp <= 0) {
+              score += e.points;
+              energy = Math.min(100, energy + 12);
+              shake = 4;
+              sfx(220, "sawtooth", 0.12, 0.12);
+              addParticles(e.x, e.y, e.color, 16);
+              if (Math.random() < 0.16) pickups.push({ x: e.x, y: e.y });
+              enemies.splice(j, 1);
+              updateHUD();
+              killed = true;
+            }
+            break;
+          }
+        }
+        if (killed) continue;
+
+        /* खिलाड़ी से टकराना */
+        if (Math.hypot(e.x - player.x, e.y - player.y) < e.r + player.r - 2) {
+          if (player.dashTime <= 0) {
+            player.hp -= 14;
+            shake = 10;
+            sfx(110, "sawtooth", 0.2, 0.2);
+            addParticles(player.x, player.y, "#ef4444", 12);
+            updateHUD();
+          }
+          enemies.splice(j, 1);
+          if (player.hp <= 0) {
+            running = false;
+            document.getElementById("finalStats").textContent = "अंतिम स्कोर: " + score + " | वेव: " + wave;
+            document.getElementById("overOverlay").style.display = "flex";
+          }
+        }
+      }
+
+      /* चिंगारियाँ (Particles) */
+      for (var m = particles.length - 1; m >= 0; m--) {
+        var pt = particles[m];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        c.fillStyle = pt.color;
+        c.fillRect(pt.x, pt.y, pt.size, pt.size);
+        if (pt.life <= 0) particles.splice(m, 1);
+      }
+
+      /* खिलाड़ी बनाना (चमकती गन और कवच के साथ) */
+      c.save();
+      c.translate(player.x, player.y);
+      c.rotate(player.angle);
+      c.fillStyle = "#38bdf8";
+      c.shadowBlur = 16;
+      c.shadowColor = "#38bdf8";
+      c.beginPath();
+      c.arc(0, 0, player.r, 0, Math.PI * 2);
+      c.fill();
+      c.shadowBlur = 0;
+
+      /* गन बैरल */
+      c.fillStyle = "#f8fafc";
+      c.fillRect(8, -4, 16, 8);
+      c.restore();
+
+      c.restore();
     }
+
+    loop();
   </script>
 </body>
 </html>
